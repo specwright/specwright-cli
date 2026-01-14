@@ -197,16 +197,16 @@ Output: `<promise>PHASE6_COMPLETE</promise>`
 ## Phase 7: Review & Analysis
 
 ### Tasks
-- [ ] 7.1 Implement AnalysisEngine class
-- [ ] 7.2 Implement structural gap analysis (§3.2.1)
-- [ ] 7.3 Implement logical gap detection (§3.2.2)
-- [ ] 7.4 Implement clarity analysis with AI (§5.3)
-- [ ] 7.5 Implement CPO-level review scoring (§3.4)
-- [ ] 7.6 Implement improvement suggestions with rewrites (§3.3)
-- [ ] 7.7 Implement `aiprd review <doc_id>` command
-- [ ] 7.8 Implement `aiprd review <doc_id> --mode quick|deep|targeted`
-- [ ] 7.9 Implement `aiprd status <doc_id>` (readiness score)
-- [ ] 7.10 Write tests for analysis
+- [x] 7.1 Implement AnalysisEngine class
+- [x] 7.2 Implement structural gap analysis (§3.2.1)
+- [x] 7.3 Implement logical gap detection (§3.2.2)
+- [x] 7.4 Implement clarity analysis with AI (§5.3)
+- [x] 7.5 Implement CPO-level review scoring (§3.4)
+- [x] 7.6 Implement improvement suggestions with rewrites (§3.3)
+- [x] 7.7 Implement `aiprd review <doc_id>` command
+- [x] 7.8 Implement `aiprd review <doc_id> --mode quick|deep|targeted`
+- [x] 7.9 Implement `aiprd status <doc_id>` (readiness score)
+- [x] 7.10 Write tests for analysis
 
 ### Success Criteria
 - `aiprd review` produces scored feedback
