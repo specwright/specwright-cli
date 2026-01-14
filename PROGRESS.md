@@ -1,6 +1,6 @@
 # Build Progress
 
-## Status: Phase 3 Complete
+## Status: Phase 4 Complete
 
 ## Phase 1: Project Foundation
 - [x] 1.1 Initialize project with `pnpm init`, install dependencies
@@ -32,14 +32,14 @@
 - [x] 3.8 Write tests for template loading
 
 ## Phase 4: LLM Adapter
-- [ ] 4.1 Define LLMAdapter interface
-- [ ] 4.2 Define LLMConfig type (provider, model, apiKey, etc.)
-- [ ] 4.3 Implement ClaudeAdapter using Anthropic SDK
-- [ ] 4.4 Implement prompt construction utilities
-- [ ] 4.5 Add system prompts from §8.1 (CORE, INTERVIEW, REVIEW)
-- [ ] 4.6 Implement config loading from environment/file
-- [ ] 4.7 Add `aiprd config` command to show/set config
-- [ ] 4.8 Write tests with mocked LLM responses
+- [x] 4.1 Define LLMAdapter interface
+- [x] 4.2 Define LLMConfig type (provider, model, apiKey, etc.)
+- [x] 4.3 Implement ClaudeAdapter using Anthropic SDK
+- [x] 4.4 Implement prompt construction utilities
+- [x] 4.5 Add system prompts from §8.1 (CORE, INTERVIEW, REVIEW)
+- [x] 4.6 Implement config loading from environment/file
+- [x] 4.7 Add `aiprd config` command to show/set config
+- [x] 4.8 Write tests with mocked LLM responses
 
 ## Phase 5: Interview Engine
 - [ ] 5.1 Define Question types (text, single_select, multi_select, metric_builder)
@@ -123,3 +123,9 @@
 - 3.1-3.5: YAML template loader and 3 templates (standard-prd, one-pager, technical-spec)
 - 3.6-3.7: aiprd templates and aiprd templates show commands working
 - 3.8: 59 tests passing
+
+[2026-01-14 23:13] Phase 4 Complete - LLM Adapter
+- 4.1-4.4: LLMAdapter interface, ClaudeAdapter with Anthropic SDK
+- 4.5: System prompts (CORE, INTERVIEW, REVIEW, GENERATION)
+- 4.6-4.7: Config loading and aiprd config command
+- 4.8: 79 tests passing

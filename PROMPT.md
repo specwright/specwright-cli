@@ -122,14 +122,14 @@ Output: `<promise>PHASE3_COMPLETE</promise>`
 ## Phase 4: LLM Adapter
 
 ### Tasks
-- [ ] 4.1 Define LLMAdapter interface
-- [ ] 4.2 Define LLMConfig type (provider, model, apiKey, etc.)
-- [ ] 4.3 Implement ClaudeAdapter using Anthropic SDK
-- [ ] 4.4 Implement prompt construction utilities
-- [ ] 4.5 Add system prompts from §8.1 (CORE, INTERVIEW, REVIEW)
-- [ ] 4.6 Implement config loading from environment/file
-- [ ] 4.7 Add `aiprd config` command to show/set config
-- [ ] 4.8 Write tests with mocked LLM responses
+- [x] 4.1 Define LLMAdapter interface
+- [x] 4.2 Define LLMConfig type (provider, model, apiKey, etc.)
+- [x] 4.3 Implement ClaudeAdapter using Anthropic SDK
+- [x] 4.4 Implement prompt construction utilities
+- [x] 4.5 Add system prompts from §8.1 (CORE, INTERVIEW, REVIEW)
+- [x] 4.6 Implement config loading from environment/file
+- [x] 4.7 Add `aiprd config` command to show/set config
+- [x] 4.8 Write tests with mocked LLM responses
 
 ### Success Criteria
 - ClaudeAdapter can send prompts and receive responses
