@@ -171,16 +171,16 @@ Output: `<promise>PHASE5_COMPLETE</promise>`
 ## Phase 6: Document Generator
 
 ### Tasks
-- [ ] 6.1 Implement GeneratorEngine class
-- [ ] 6.2 Implement section-by-section generation
-- [ ] 6.3 Add generation prompts from §8.3
-- [ ] 6.4 Implement AI expansion of brief inputs
-- [ ] 6.5 Implement markdown output formatting
-- [ ] 6.6 Connect interview responses to document sections
-- [ ] 6.7 Implement `aiprd new` command (full flow: interview → generate)
-- [ ] 6.8 Implement `aiprd new --template <type>` flag
-- [ ] 6.9 Add readiness score calculation (§5.1)
-- [ ] 6.10 Write tests with fixture interview data
+- [x] 6.1 Implement GeneratorEngine class
+- [x] 6.2 Implement section-by-section generation
+- [x] 6.3 Add generation prompts from §8.3
+- [x] 6.4 Implement AI expansion of brief inputs
+- [x] 6.5 Implement markdown output formatting
+- [x] 6.6 Connect interview responses to document sections
+- [x] 6.7 Implement `aiprd new` command (full flow: interview → generate)
+- [x] 6.8 Implement `aiprd new --template <type>` flag
+- [x] 6.9 Add readiness score calculation (§5.1)
+- [x] 6.10 Write tests with fixture interview data
 
 ### Success Criteria
 - `aiprd new` runs complete interview and generates document

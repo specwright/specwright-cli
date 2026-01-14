@@ -1,6 +1,6 @@
 # Build Progress
 
-## Status: Phase 5 Complete
+## Status: Phase 6 Complete
 
 ## Phase 1: Project Foundation
 - [x] 1.1 Initialize project with `pnpm init`, install dependencies
@@ -54,16 +54,16 @@
 - [x] 5.10 Write comprehensive tests
 
 ## Phase 6: Document Generator
-- [ ] 6.1 Implement GeneratorEngine class
-- [ ] 6.2 Implement section-by-section generation
-- [ ] 6.3 Add generation prompts from §8.3
-- [ ] 6.4 Implement AI expansion of brief inputs
-- [ ] 6.5 Implement markdown output formatting
-- [ ] 6.6 Connect interview responses to document sections
-- [ ] 6.7 Implement `aiprd new` command (full flow: interview → generate)
-- [ ] 6.8 Implement `aiprd new --template <type>` flag
-- [ ] 6.9 Add readiness score calculation (§5.1)
-- [ ] 6.10 Write tests with fixture interview data
+- [x] 6.1 Implement GeneratorEngine class
+- [x] 6.2 Implement section-by-section generation
+- [x] 6.3 Add generation prompts from §8.3
+- [x] 6.4 Implement AI expansion of brief inputs
+- [x] 6.5 Implement markdown output formatting
+- [x] 6.6 Connect interview responses to document sections
+- [x] 6.7 Implement `aiprd new` command (full flow: interview → generate)
+- [x] 6.8 Implement `aiprd new --template <type>` flag
+- [x] 6.9 Add readiness score calculation (§5.1)
+- [x] 6.10 Write tests with fixture interview data
 
 ## Phase 7: Review & Analysis
 - [ ] 7.1 Implement AnalysisEngine class
@@ -139,3 +139,12 @@
 - 5.8: Interactive CLI UI with @inquirer/prompts in ui.ts
 - 5.9: Interview persistence (save/load/resume) in persistence.ts
 - 5.10: 121 tests passing
+
+[2026-01-14 23:30] Phase 6 Complete - Document Generator
+- 6.1-6.2: GeneratorEngine with section-by-section generation in engine.ts
+- 6.3: Generation prompts with section-specific guidelines in prompts.ts
+- 6.4: AI expansion of brief inputs via expandBriefInput method
+- 6.5-6.6: Interview responses connected to document sections
+- 6.7-6.8: aiprd new command with --template flag in new.ts
+- 6.9: Readiness score calculation (completeness, clarity, validation, approval) in readiness.ts
+- 6.10: 137 tests passing

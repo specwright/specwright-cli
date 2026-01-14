@@ -104,3 +104,11 @@ Guidelines:
 - Identify when comments are actually the same concern worded differently
 - Flag when escalation might be needed (fundamental disagreements)
 `;
+
+export const SYSTEM_PROMPTS = {
+  CORE: CORE_SYSTEM_PROMPT,
+  INTERVIEW: INTERVIEW_SYSTEM_PROMPT,
+  REVIEW: REVIEW_SYSTEM_PROMPT,
+  GENERATION: GENERATION_SYSTEM_PROMPT,
+  COLLABORATION: COLLABORATION_SYSTEM_PROMPT,
+} as const;
