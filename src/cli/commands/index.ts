@@ -1,3 +1,14 @@
+export { registerAdvanceCommand } from './advance.js';
+export {
+  registerApproveCommand,
+  registerApprovalsCommand,
+  registerRequestReviewCommand,
+} from './approve.js';
+export {
+  registerCommentCommand,
+  registerCommentsCommand,
+  registerResolveCommand,
+} from './comment.js';
 export { registerConfigCommand } from './config.js';
 export { registerNewCommand } from './new.js';
 export { registerReviewCommand } from './review.js';

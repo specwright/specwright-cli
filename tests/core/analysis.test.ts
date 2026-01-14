@@ -24,7 +24,8 @@ const createTestDocument = (overrides?: Partial<Document>): Document => ({
       'Users struggle to find content quickly. Based on user research with 50 participants, 80% report difficulty locating items. This impacts revenue significantly.',
     solution:
       'Implement AI-powered search with natural language queries. The approach uses semantic search to match user intent with relevant content.',
-    metrics: 'Reduce search time from 30s to under 10s within 90 days. Increase user satisfaction from 65% to 85%.',
+    metrics:
+      'Reduce search time from 30s to under 10s within 90 days. Increase user satisfaction from 65% to 85%.',
   },
   interviewResponses: {},
   createdAt: new Date().toISOString(),
@@ -41,8 +42,18 @@ const createTestTemplate = (): Template => ({
   version: '1.0.0',
   category: 'exploration',
   sections: [
-    { id: 'problem', title: 'Problem Statement', description: 'Describe the problem', required: true },
-    { id: 'solution', title: 'Proposed Solution', description: 'Describe the solution', required: true },
+    {
+      id: 'problem',
+      title: 'Problem Statement',
+      description: 'Describe the problem',
+      required: true,
+    },
+    {
+      id: 'solution',
+      title: 'Proposed Solution',
+      description: 'Describe the solution',
+      required: true,
+    },
     { id: 'metrics', title: 'Success Metrics', description: 'Define success', required: true },
     { id: 'non-goals', title: 'Non-Goals', description: 'What we wont do', required: false },
   ],
@@ -220,7 +231,8 @@ describe('Clarity Analysis', () => {
   it('should provide recommendations', () => {
     const doc = createTestDocument({
       sections: {
-        problem: 'Improve optimize enhance make better seamless intuitive easy simple fast efficient robust scalable',
+        problem:
+          'Improve optimize enhance make better seamless intuitive easy simple fast efficient robust scalable',
         solution: 'Do the thing.',
         metrics: 'Success.',
       },
@@ -322,7 +334,10 @@ describe('AnalysisEngine', () => {
     const template = createTestTemplate();
     const engine = new AnalysisEngine({});
 
-    const result = await engine.analyze(doc, template, { mode: 'targeted', targetSection: 'problem' });
+    const result = await engine.analyze(doc, template, {
+      mode: 'targeted',
+      targetSection: 'problem',
+    });
 
     expect(result.mode).toBe('targeted');
     if (result.mode === 'targeted') {
@@ -373,7 +388,10 @@ describe('Format Review Result', () => {
     const template = createTestTemplate();
     const engine = new AnalysisEngine({});
 
-    const result = await engine.analyze(doc, template, { mode: 'targeted', targetSection: 'problem' });
+    const result = await engine.analyze(doc, template, {
+      mode: 'targeted',
+      targetSection: 'problem',
+    });
     const formatted = formatReviewResult(result);
 
     expect(formatted).toContain('TARGETED REVIEW');

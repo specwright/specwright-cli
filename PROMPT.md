@@ -222,17 +222,17 @@ Output: `<promise>PHASE7_COMPLETE</promise>`
 ## Phase 8: Collaboration
 
 ### Tasks
-- [ ] 8.1 Implement CommentEngine class
-- [ ] 8.2 Implement `aiprd comment <doc_id> "text"` command
-- [ ] 8.3 Implement `aiprd comment --section <section> --type <type>`
-- [ ] 8.4 Implement `aiprd comments <doc_id>` (list comments)
-- [ ] 8.5 Implement `aiprd resolve <comment_id>` command
-- [ ] 8.6 Implement ApprovalEngine class
-- [ ] 8.7 Implement `aiprd approve <doc_id>` command
-- [ ] 8.8 Implement `aiprd request-review <doc_id> --reviewers "..."` 
-- [ ] 8.9 Implement document status workflow (§4.3)
-- [ ] 8.10 Implement `aiprd advance <doc_id>` with gate checks
-- [ ] 8.11 Write tests for collaboration features
+- [x] 8.1 Implement CommentEngine class
+- [x] 8.2 Implement `aiprd comment <doc_id> "text"` command
+- [x] 8.3 Implement `aiprd comment --section <section> --type <type>`
+- [x] 8.4 Implement `aiprd comments <doc_id>` (list comments)
+- [x] 8.5 Implement `aiprd resolve <comment_id>` command
+- [x] 8.6 Implement ApprovalEngine class
+- [x] 8.7 Implement `aiprd approve <doc_id>` command
+- [x] 8.8 Implement `aiprd request-review <doc_id> --reviewers "..."`
+- [x] 8.9 Implement document status workflow (§4.3)
+- [x] 8.10 Implement `aiprd advance <doc_id>` with gate checks
+- [x] 8.11 Write tests for collaboration features
 
 ### Success Criteria
 - Comments can be added, listed, resolved

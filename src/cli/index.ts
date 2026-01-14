@@ -2,8 +2,15 @@
 
 import { Command } from 'commander';
 import {
+  registerAdvanceCommand,
+  registerApprovalsCommand,
+  registerApproveCommand,
+  registerCommentCommand,
+  registerCommentsCommand,
   registerConfigCommand,
   registerNewCommand,
+  registerRequestReviewCommand,
+  registerResolveCommand,
   registerReviewCommand,
   registerStatusCommand,
   registerTemplatesCommand,
@@ -16,6 +23,13 @@ program.name('aiprd').description('AI-powered PRD generation tool').version('0.1
 registerNewCommand(program);
 registerReviewCommand(program);
 registerStatusCommand(program);
+registerCommentCommand(program);
+registerCommentsCommand(program);
+registerResolveCommand(program);
+registerApproveCommand(program);
+registerApprovalsCommand(program);
+registerRequestReviewCommand(program);
+registerAdvanceCommand(program);
 registerTemplatesCommand(program);
 registerConfigCommand(program);
 

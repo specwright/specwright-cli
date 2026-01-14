@@ -1,6 +1,6 @@
 # Build Progress
 
-## Status: Phase 7 Complete
+## Status: Phase 8 Complete
 
 ## Phase 1: Project Foundation
 - [x] 1.1 Initialize project with `pnpm init`, install dependencies
@@ -78,17 +78,17 @@
 - [x] 7.10 Write tests for analysis
 
 ## Phase 8: Collaboration
-- [ ] 8.1 Implement CommentEngine class
-- [ ] 8.2 Implement `aiprd comment <doc_id> "text"` command
-- [ ] 8.3 Implement `aiprd comment --section <section> --type <type>`
-- [ ] 8.4 Implement `aiprd comments <doc_id>` (list comments)
-- [ ] 8.5 Implement `aiprd resolve <comment_id>` command
-- [ ] 8.6 Implement ApprovalEngine class
-- [ ] 8.7 Implement `aiprd approve <doc_id>` command
-- [ ] 8.8 Implement `aiprd request-review <doc_id> --reviewers "..."`
-- [ ] 8.9 Implement document status workflow (§4.3)
-- [ ] 8.10 Implement `aiprd advance <doc_id>` with gate checks
-- [ ] 8.11 Write tests for collaboration features
+- [x] 8.1 Implement CommentEngine class
+- [x] 8.2 Implement `aiprd comment <doc_id> "text"` command
+- [x] 8.3 Implement `aiprd comment --section <section> --type <type>`
+- [x] 8.4 Implement `aiprd comments <doc_id>` (list comments)
+- [x] 8.5 Implement `aiprd resolve <comment_id>` command
+- [x] 8.6 Implement ApprovalEngine class
+- [x] 8.7 Implement `aiprd approve <doc_id>` command
+- [x] 8.8 Implement `aiprd request-review <doc_id> --reviewers "..."`
+- [x] 8.9 Implement document status workflow (§4.3)
+- [x] 8.10 Implement `aiprd advance <doc_id>` with gate checks
+- [x] 8.11 Write tests for collaboration features
 
 ## Phase 9: Export & Polish
 - [ ] 9.1 Implement MarkdownExporter
@@ -158,3 +158,15 @@
 - 7.7-7.8: aiprd review command with --mode flag
 - 7.9: aiprd status command showing readiness score
 - 7.10: 164 tests passing
+
+[2026-01-14 23:45] Phase 8 Complete - Collaboration
+- 8.1: CommentEngine for creating, listing, resolving comments
+- 8.2-8.3: aiprd comment command with --section and --type options
+- 8.4: aiprd comments command to list document comments
+- 8.5: aiprd resolve command to mark comments resolved/wont_fix
+- 8.6: ApprovalEngine for managing approval requests and responses
+- 8.7: aiprd approve command for approving documents
+- 8.8: aiprd request-review command with --reviewers option
+- 8.9: WorkflowEngine with status transitions and gate checks
+- 8.10: aiprd advance command to move documents through workflow
+- 8.11: 196 tests passing
