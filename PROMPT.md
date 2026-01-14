@@ -1,5 +1,28 @@
 # AI PRD Generator - Ralph Build Prompt
 
+## CRITICAL: AUTONOMOUS EXECUTION MODE
+
+**DO NOT ASK QUESTIONS. DO NOT PRESENT OPTIONS. DO NOT WAIT FOR INPUT.**
+
+You are running in an autonomous loop with NO human present. If you ask a question, present a menu, or wait for confirmation, the loop BREAKS and progress stops.
+
+**YOUR ONLY JOB:**
+1. Find the first incomplete task (marked `- [ ]`) in this file
+2. Execute it completely
+3. Mark it complete (change to `- [x]`)
+4. Update PROGRESS.md
+5. Commit with descriptive message
+6. Move to next incomplete task
+7. Repeat until all done
+
+**IF UNCERTAIN:** Make a reasonable decision, document it in a comment, and proceed. Do not stop.
+
+**IF BLOCKED:** Document in BLOCKERS.md, skip to next non-dependent task, keep going.
+
+**START IMMEDIATELY** on the first incomplete task. No preamble. No summaries of what you'll do. Just do it.
+
+---
+
 ## Overview
 Build a TypeScript CLI tool for AI-powered PRD generation as specified in SPEC.md.
 
@@ -31,13 +54,13 @@ If checks fail, fix issues before proceeding.
 ## Phase 1: Project Foundation
 
 ### Tasks
-- [ ] 1.1 Initialize project with `pnpm init`, install dependencies
-- [ ] 1.2 Configure TypeScript (tsconfig.json with strict mode)
-- [ ] 1.3 Configure Biome for linting/formatting
-- [ ] 1.4 Set up Vitest for testing
-- [ ] 1.5 Create directory structure per SPEC.md §7.2 (adapted for TS)
-- [ ] 1.6 Create CLI entry point with Commander.js (`src/cli/index.ts`)
-- [ ] 1.7 Implement basic `aiprd --version` and `aiprd --help`
+- [x] 1.1 Initialize project with `pnpm init`, install dependencies
+- [x] 1.2 Configure TypeScript (tsconfig.json with strict mode)
+- [x] 1.3 Configure Biome for linting/formatting
+- [x] 1.4 Set up Vitest for testing
+- [x] 1.5 Create directory structure per SPEC.md §7.2 (adapted for TS)
+- [x] 1.6 Create CLI entry point with Commander.js (`src/cli/index.ts`)
+- [x] 1.7 Implement basic `aiprd --version` and `aiprd --help`
 
 ### Success Criteria
 - `pnpm build` compiles without errors
