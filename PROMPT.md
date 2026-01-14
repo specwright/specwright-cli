@@ -145,16 +145,16 @@ Output: `<promise>PHASE4_COMPLETE</promise>`
 ## Phase 5: Interview Engine
 
 ### Tasks
-- [ ] 5.1 Define Question types (text, single_select, multi_select, metric_builder)
-- [ ] 5.2 Define InterviewStage and InterviewFlow
-- [ ] 5.3 Implement InterviewEngine class
-- [ ] 5.4 Implement question validation per type
-- [ ] 5.5 Implement stage gating (problem before solution per §1.2)
-- [ ] 5.6 Implement adaptive follow-up questions (§1.3)
-- [ ] 5.7 Implement interview skip logic by document type (§1.4)
-- [ ] 5.8 Build interactive CLI interview UI (prompts, spinners)
-- [ ] 5.9 Implement interview state persistence (resume incomplete)
-- [ ] 5.10 Write comprehensive tests
+- [x] 5.1 Define Question types (text, single_select, multi_select, metric_builder)
+- [x] 5.2 Define InterviewStage and InterviewFlow
+- [x] 5.3 Implement InterviewEngine class
+- [x] 5.4 Implement question validation per type
+- [x] 5.5 Implement stage gating (problem before solution per §1.2)
+- [x] 5.6 Implement adaptive follow-up questions (§1.3)
+- [x] 5.7 Implement interview skip logic by document type (§1.4)
+- [x] 5.8 Build interactive CLI interview UI (prompts, spinners)
+- [x] 5.9 Implement interview state persistence (resume incomplete)
+- [x] 5.10 Write comprehensive tests
 
 ### Success Criteria
 - Interview flows through all stages
