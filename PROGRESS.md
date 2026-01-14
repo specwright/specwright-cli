@@ -1,0 +1,110 @@
+# Build Progress
+
+## Status: Not Started
+
+## Phase 1: Project Foundation
+- [ ] 1.1 Initialize project with `pnpm init`, install dependencies
+- [ ] 1.2 Configure TypeScript (tsconfig.json with strict mode)
+- [ ] 1.3 Configure Biome for linting/formatting
+- [ ] 1.4 Set up Vitest for testing
+- [ ] 1.5 Create directory structure per SPEC.md §7.2 (adapted for TS)
+- [ ] 1.6 Create CLI entry point with Commander.js (`src/cli/index.ts`)
+- [ ] 1.7 Implement basic `aiprd --version` and `aiprd --help`
+
+## Phase 2: Data Models & Storage
+- [ ] 2.1 Define Zod schemas for Document (per §7.4)
+- [ ] 2.2 Define Zod schemas for Comment and CommentType
+- [ ] 2.3 Define Zod schemas for Approval and ApprovalRequest
+- [ ] 2.4 Define DocumentStatus enum with all states
+- [ ] 2.5 Implement Storage interface (abstract)
+- [ ] 2.6 Implement FilesystemStorage (read/write/list documents)
+- [ ] 2.7 Add document CRUD operations
+- [ ] 2.8 Write tests for all models and storage
+
+## Phase 3: Template System
+- [ ] 3.1 Define Template schema (per §6.1)
+- [ ] 3.2 Create YAML template loader
+- [ ] 3.3 Create `standard-prd.yaml` template
+- [ ] 3.4 Create `one-pager.yaml` template
+- [ ] 3.5 Create `technical-spec.yaml` template
+- [ ] 3.6 Implement `aiprd templates` command (list templates)
+- [ ] 3.7 Implement `aiprd templates show <id>` command
+- [ ] 3.8 Write tests for template loading
+
+## Phase 4: LLM Adapter
+- [ ] 4.1 Define LLMAdapter interface
+- [ ] 4.2 Define LLMConfig type (provider, model, apiKey, etc.)
+- [ ] 4.3 Implement ClaudeAdapter using Anthropic SDK
+- [ ] 4.4 Implement prompt construction utilities
+- [ ] 4.5 Add system prompts from §8.1 (CORE, INTERVIEW, REVIEW)
+- [ ] 4.6 Implement config loading from environment/file
+- [ ] 4.7 Add `aiprd config` command to show/set config
+- [ ] 4.8 Write tests with mocked LLM responses
+
+## Phase 5: Interview Engine
+- [ ] 5.1 Define Question types (text, single_select, multi_select, metric_builder)
+- [ ] 5.2 Define InterviewStage and InterviewFlow
+- [ ] 5.3 Implement InterviewEngine class
+- [ ] 5.4 Implement question validation per type
+- [ ] 5.5 Implement stage gating (problem before solution per §1.2)
+- [ ] 5.6 Implement adaptive follow-up questions (§1.3)
+- [ ] 5.7 Implement interview skip logic by document type (§1.4)
+- [ ] 5.8 Build interactive CLI interview UI (prompts, spinners)
+- [ ] 5.9 Implement interview state persistence (resume incomplete)
+- [ ] 5.10 Write comprehensive tests
+
+## Phase 6: Document Generator
+- [ ] 6.1 Implement GeneratorEngine class
+- [ ] 6.2 Implement section-by-section generation
+- [ ] 6.3 Add generation prompts from §8.3
+- [ ] 6.4 Implement AI expansion of brief inputs
+- [ ] 6.5 Implement markdown output formatting
+- [ ] 6.6 Connect interview responses to document sections
+- [ ] 6.7 Implement `aiprd new` command (full flow: interview → generate)
+- [ ] 6.8 Implement `aiprd new --template <type>` flag
+- [ ] 6.9 Add readiness score calculation (§5.1)
+- [ ] 6.10 Write tests with fixture interview data
+
+## Phase 7: Review & Analysis
+- [ ] 7.1 Implement AnalysisEngine class
+- [ ] 7.2 Implement structural gap analysis (§3.2.1)
+- [ ] 7.3 Implement logical gap detection (§3.2.2)
+- [ ] 7.4 Implement clarity analysis with AI (§5.3)
+- [ ] 7.5 Implement CPO-level review scoring (§3.4)
+- [ ] 7.6 Implement improvement suggestions with rewrites (§3.3)
+- [ ] 7.7 Implement `aiprd review <doc_id>` command
+- [ ] 7.8 Implement `aiprd review <doc_id> --mode quick|deep|targeted`
+- [ ] 7.9 Implement `aiprd status <doc_id>` (readiness score)
+- [ ] 7.10 Write tests for analysis
+
+## Phase 8: Collaboration
+- [ ] 8.1 Implement CommentEngine class
+- [ ] 8.2 Implement `aiprd comment <doc_id> "text"` command
+- [ ] 8.3 Implement `aiprd comment --section <section> --type <type>`
+- [ ] 8.4 Implement `aiprd comments <doc_id>` (list comments)
+- [ ] 8.5 Implement `aiprd resolve <comment_id>` command
+- [ ] 8.6 Implement ApprovalEngine class
+- [ ] 8.7 Implement `aiprd approve <doc_id>` command
+- [ ] 8.8 Implement `aiprd request-review <doc_id> --reviewers "..."`
+- [ ] 8.9 Implement document status workflow (§4.3)
+- [ ] 8.10 Implement `aiprd advance <doc_id>` with gate checks
+- [ ] 8.11 Write tests for collaboration features
+
+## Phase 9: Export & Polish
+- [ ] 9.1 Implement MarkdownExporter
+- [ ] 9.2 Implement `aiprd export <doc_id> --to markdown --output <file>`
+- [ ] 9.3 Implement `aiprd edit <doc_id>` (open in $EDITOR)
+- [ ] 9.4 Implement `aiprd list` (show all documents)
+- [ ] 9.5 Add colored output and progress spinners throughout
+- [ ] 9.6 Add comprehensive --help for all commands
+- [ ] 9.7 Add error handling with helpful messages
+- [ ] 9.8 Write integration tests for full workflows
+- [ ] 9.9 Update README.md with usage examples
+- [ ] 9.10 Final lint/test pass
+
+---
+
+## Completion Log
+
+<!-- Add entries as tasks complete -->
+<!-- Format: [DATE TIME] Task X.Y - Description of what was done -->

@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Test coverage
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Runtime data
+pids
+*.pid
+*.seed
+
+# Optional npm cache
+.npm
+
+# Optional pnpm
+.pnpm-store/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Local storage directory (created by app)
+.aiprd/
+
+# TypeScript cache
+*.tsbuildinfo
