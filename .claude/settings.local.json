@@ -14,7 +14,8 @@
       "WebFetch(domain:platform.openai.com)",
       "WebFetch(domain:openai.com)",
       "WebFetch(domain:pricepertoken.com)",
-      "WebFetch(domain:www.glbgpt.com)"
+      "WebFetch(domain:www.glbgpt.com)",
+      "**/*"
     ]
   }
 }

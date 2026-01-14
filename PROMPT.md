@@ -76,14 +76,14 @@ Output: `<promise>PHASE1_COMPLETE</promise>`
 ## Phase 2: Data Models & Storage
 
 ### Tasks
-- [ ] 2.1 Define Zod schemas for Document (per §7.4)
-- [ ] 2.2 Define Zod schemas for Comment and CommentType
-- [ ] 2.3 Define Zod schemas for Approval and ApprovalRequest
-- [ ] 2.4 Define DocumentStatus enum with all states
-- [ ] 2.5 Implement Storage interface (abstract)
-- [ ] 2.6 Implement FilesystemStorage (read/write/list documents)
-- [ ] 2.7 Add document CRUD operations
-- [ ] 2.8 Write tests for all models and storage
+- [x] 2.1 Define Zod schemas for Document (per §7.4)
+- [x] 2.2 Define Zod schemas for Comment and CommentType
+- [x] 2.3 Define Zod schemas for Approval and ApprovalRequest
+- [x] 2.4 Define DocumentStatus enum with all states
+- [x] 2.5 Implement Storage interface (abstract)
+- [x] 2.6 Implement FilesystemStorage (read/write/list documents)
+- [x] 2.7 Add document CRUD operations
+- [x] 2.8 Write tests for all models and storage
 
 ### Success Criteria
 - Can create, read, update, delete documents via FilesystemStorage

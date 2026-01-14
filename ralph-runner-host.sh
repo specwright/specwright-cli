@@ -205,21 +205,21 @@ run_ralph_in_sandbox() {
     local max_iterations=300
     
     if [ -n "$phase" ]; then
-        prompt="Read PROMPT.md, CLAUDE.md, and SPEC.md. Complete Phase $phase tasks only. Update PROGRESS.md after each task. Commit after each. Run pnpm typecheck && pnpm lint && pnpm test - only mark complete if all pass. Output <promise>PHASE${phase}_COMPLETE</promise> when done."
+        prompt="AUTONOMOUS MODE - NO QUESTIONS. Find first incomplete task in Phase $phase of PROMPT.md. Execute it. Mark complete. Commit. Next task. Repeat. No menus. No confirmations. If uncertain, decide and proceed. Output <promise>PHASE${phase}_COMPLETE</promise> when Phase $phase done."
         max_iterations=50
     else
-        prompt="Read PROMPT.md, CLAUDE.md, and SPEC.md thoroughly. Work through all tasks in PROMPT.md sequentially. Update PROGRESS.md after each task. Commit after each task. Run pnpm typecheck && pnpm lint && pnpm test - only mark complete if all pass. If stuck 3+ iterations, document in BLOCKERS.md and continue. Output <promise>BUILD_COMPLETE</promise> when all phases done."
+        prompt="AUTONOMOUS MODE - NO QUESTIONS, NO MENUS, NO OPTIONS. You are in an unattended loop. Read PROMPT.md and SPEC.md. Find the first task marked '- [ ]'. Execute it completely. Mark it '- [x]'. Update PROGRESS.md. Run 'pnpm typecheck && pnpm lint && pnpm test'. Commit with descriptive message. Move to next incomplete task. Repeat until all tasks done. DO NOT ask what to do. DO NOT present options. DO NOT wait for input. If uncertain, make a decision and proceed. If blocked, document in BLOCKERS.md and skip to next task. Output <promise>BUILD_COMPLETE</promise> when finished."
     fi
     
     log "Launching Docker sandbox with Ralph loop..."
     
     # The magic command - runs claude in sandbox with ralph
-    # Using -p to pass the prompt directly
+    # NOTE: Using namespaced command /ralph-loop:ralph-loop
     cd "$PROJECT_DIR"
     
     docker sandbox run claude -- \
         --dangerously-skip-permissions \
-        -p "/ralph-loop \"$prompt\" --max-iterations $max_iterations" \
+        -p "/ralph-loop:ralph-loop \"$prompt\" --max-iterations $max_iterations" \
         2>&1 | tee -a "$LOG_FILE"
     
     return ${PIPESTATUS[0]}
