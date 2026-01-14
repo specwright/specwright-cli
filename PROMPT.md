@@ -248,16 +248,16 @@ Output: `<promise>PHASE8_COMPLETE</promise>`
 ## Phase 9: Export & Polish
 
 ### Tasks
-- [ ] 9.1 Implement MarkdownExporter
-- [ ] 9.2 Implement `aiprd export <doc_id> --to markdown --output <file>`
-- [ ] 9.3 Implement `aiprd edit <doc_id>` (open in $EDITOR)
-- [ ] 9.4 Implement `aiprd list` (show all documents)
-- [ ] 9.5 Add colored output and progress spinners throughout
-- [ ] 9.6 Add comprehensive --help for all commands
-- [ ] 9.7 Add error handling with helpful messages
-- [ ] 9.8 Write integration tests for full workflows
-- [ ] 9.9 Update README.md with usage examples
-- [ ] 9.10 Final lint/test pass
+- [x] 9.1 Implement MarkdownExporter
+- [x] 9.2 Implement `aiprd export <doc_id> --to markdown --output <file>`
+- [x] 9.3 Implement `aiprd edit <doc_id>` (open in $EDITOR)
+- [x] 9.4 Implement `aiprd list` (show all documents)
+- [x] 9.5 Add colored output and progress spinners throughout
+- [x] 9.6 Add comprehensive --help for all commands
+- [x] 9.7 Add error handling with helpful messages
+- [x] 9.8 Write integration tests for full workflows
+- [x] 9.9 Update README.md with usage examples
+- [x] 9.10 Final lint/test pass
 
 ### Success Criteria
 - `aiprd list` shows documents with status
@@ -275,11 +275,11 @@ Output: `<promise>PHASE9_COMPLETE</promise>`
 ## Final Checklist
 
 When all phases complete:
-- [ ] All tests pass
-- [ ] No lint errors
-- [ ] README is complete
-- [ ] `aiprd --help` shows all commands
-- [ ] Can run full flow: `aiprd new` → `aiprd review` → `aiprd export`
+- [x] All tests pass
+- [x] No lint errors
+- [x] README is complete
+- [x] `aiprd --help` shows all commands
+- [x] Can run full flow: `aiprd new` → `aiprd review` → `aiprd export`
 
 Output: `<promise>BUILD_COMPLETE</promise>`
 

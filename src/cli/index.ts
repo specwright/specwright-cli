@@ -8,6 +8,9 @@ import {
   registerCommentCommand,
   registerCommentsCommand,
   registerConfigCommand,
+  registerEditCommand,
+  registerExportCommand,
+  registerListCommand,
   registerNewCommand,
   registerRequestReviewCommand,
   registerResolveCommand,
@@ -21,6 +24,9 @@ const program = new Command();
 program.name('aiprd').description('AI-powered PRD generation tool').version('0.1.0');
 
 registerNewCommand(program);
+registerListCommand(program);
+registerEditCommand(program);
+registerExportCommand(program);
 registerReviewCommand(program);
 registerStatusCommand(program);
 registerCommentCommand(program);

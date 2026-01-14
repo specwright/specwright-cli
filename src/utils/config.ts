@@ -16,6 +16,11 @@ export const AppConfigSchema = z.object({
       path: z.string().default(join(homedir(), '.aiprd', 'data')),
     })
     .default({}),
+  templates: z
+    .object({
+      path: z.string().default(join(homedir(), '.aiprd', 'templates')),
+    })
+    .default({}),
 });
 
 export type AppConfig = z.infer<typeof AppConfigSchema>;

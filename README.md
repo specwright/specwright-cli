@@ -1,39 +1,30 @@
 # AI PRD Generator
 
-AI-powered Product Requirements Document generation tool. Transform rough ideas into structured, reviewable PRDs through guided interviews and AI assistance.
+A TypeScript CLI tool for AI-powered PRD (Product Requirements Document) generation. It helps product managers create high-quality PRDs through guided interviews and AI assistance.
 
 ## Features
 
-- **Guided Interviews** - Structured question flow prevents premature solutioning
-- **Multiple Templates** - One-pager, Standard PRD, Technical Spec
-- **AI Review** - CPO-level feedback with actionable suggestions
-- **Collaboration** - Comments, approvals, status workflow
-- **Readiness Scoring** - Know when your PRD is ready to share
+- **Guided Interview Process** - AI-guided interviews to capture requirements systematically
+- **Multiple Document Templates** - One-pager, Standard PRD, Technical Spec
+- **AI-Powered Review** - Gap analysis, clarity scoring, CPO-level feedback
+- **Collaboration Tools** - Comments, approvals, workflow management
+- **Export Options** - Export to Markdown format
 
 ## Installation
 
 ```bash
+# Clone the repository
+git clone <repo-url>
+cd aiprd
+
+# Install dependencies
 pnpm install
+
+# Build the project
 pnpm build
-```
 
-## Usage
-
-```bash
-# Create a new PRD
-aiprd new
-
-# Create with specific template
-aiprd new --template one-pager
-
-# Review an existing PRD
-aiprd review <doc_id>
-
-# List all documents
-aiprd list
-
-# Export to markdown
-aiprd export <doc_id> --to markdown
+# Link globally (optional)
+pnpm link --global
 ```
 
 ## Configuration
@@ -41,43 +32,163 @@ aiprd export <doc_id> --to markdown
 Set your Anthropic API key:
 
 ```bash
-export ANTHROPIC_API_KEY=sk-ant-...
+export ANTHROPIC_API_KEY=your-api-key
 ```
 
-Or use the config command:
+Or configure via the CLI:
 
 ```bash
-aiprd config set llm.apiKey sk-ant-...
+aiprd config set anthropic.apiKey your-api-key
 ```
 
-## Commands
+## Usage
 
-| Command | Description |
-|---------|-------------|
-| `aiprd new` | Create new document via guided interview |
-| `aiprd list` | List all documents |
-| `aiprd review <id>` | AI review with feedback |
-| `aiprd status <id>` | Show readiness score |
-| `aiprd comment <id> "text"` | Add comment |
-| `aiprd approve <id>` | Add approval |
-| `aiprd export <id>` | Export document |
-| `aiprd templates` | List available templates |
-| `aiprd config` | Manage configuration |
+### Create a New Document
+
+```bash
+# Start interactive PRD creation
+aiprd new
+
+# Use a specific template
+aiprd new --template one-pager
+aiprd new --template standard-prd
+aiprd new --template technical-spec
+```
+
+### List Documents
+
+```bash
+# List all documents
+aiprd list
+
+# Filter by status
+aiprd list --status draft
+aiprd list --status approved
+```
+
+### Review Documents
+
+```bash
+# Quick review
+aiprd review <doc-id>
+
+# Deep review with detailed analysis
+aiprd review <doc-id> --mode deep
+
+# Check document readiness
+aiprd status <doc-id>
+```
+
+### Collaboration
+
+```bash
+# Add a comment
+aiprd comment <doc-id> "This needs more detail"
+aiprd comment <doc-id> "Blocker issue" --type blocker
+
+# List comments
+aiprd comments <doc-id>
+aiprd comments <doc-id> --blockers
+
+# Resolve a comment
+aiprd resolve <comment-id>
+
+# Request review
+aiprd request-review <doc-id> --reviewers "alice,bob"
+
+# Approve a document
+aiprd approve <doc-id> --role engineering_lead
+
+# Advance workflow status
+aiprd advance <doc-id>
+```
+
+### Export
+
+```bash
+# Export to markdown (prints to stdout)
+aiprd export <doc-id>
+
+# Export to a file
+aiprd export <doc-id> --output ./my-prd.md
+
+# Export without metadata
+aiprd export <doc-id> --no-metadata
+```
+
+### Edit
+
+```bash
+# Open document in your editor
+aiprd edit <doc-id>
+
+# Edit a specific section
+aiprd edit <doc-id> --section problem
+```
+
+### Templates
+
+```bash
+# List available templates
+aiprd templates
+
+# Show template details
+aiprd templates show standard-prd
+```
+
+### Configuration
+
+```bash
+# Show current configuration
+aiprd config
+
+# Set a configuration value
+aiprd config set anthropic.model claude-sonnet-4-20250514
+aiprd config set storage.path ~/.aiprd/data
+```
+
+## Document Status Workflow
+
+Documents progress through the following statuses:
+
+1. **Draft** - Initial creation
+2. **Problem Review** - Problem statement under review
+3. **Solution Review** - Solution under review
+4. **Approved** - Ready for development
+5. **In Development** - Being built
+6. **Launched** - Released to users
+7. **Archived** - No longer active
+
+Status transitions require:
+- Completion of required sections
+- Resolution of blocker comments
+- Required approvals from stakeholders
+
+## Templates
+
+### One-Pager
+Quick exploration document for validating ideas.
+
+### Standard PRD
+Full PRD with problem statement, solution, metrics, and more.
+
+### Technical Spec
+Detailed technical specification for engineering handoff.
 
 ## Development
 
 ```bash
-# Run in watch mode
-pnpm dev
+# Type check
+pnpm typecheck
+
+# Lint
+pnpm lint
 
 # Run tests
 pnpm test
 
-# Run linter
-pnpm lint
-
-# Type check
-pnpm typecheck
+# Build
+pnpm build
 ```
 
 ## License
