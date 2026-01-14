@@ -1,0 +1,200 @@
+id: standard-prd
+name: Standard PRD
+description: Comprehensive product requirements document for feature development. Best for features that need detailed specifications and stakeholder alignment.
+version: "1.0.0"
+category: specification
+
+sections:
+  - id: overview
+    title: Overview
+    description: High-level summary of the feature including problem statement, target users, and key outcomes.
+    required: true
+    placeholder: "Provide a brief overview of what this feature does and why it matters."
+    aiPrompt: "Write a concise overview summarizing the problem, solution, and expected impact."
+
+  - id: problem_statement
+    title: Problem Statement
+    description: Clear articulation of the problem being solved and evidence that it's a real problem.
+    required: true
+    placeholder: "What problem are you solving? Who has this problem? How do you know?"
+    aiPrompt: "Articulate the problem in terms of user pain points, supported by evidence."
+
+  - id: goals_and_non_goals
+    title: Goals & Non-Goals
+    description: What this feature aims to achieve and explicitly what it will not address.
+    required: true
+    placeholder: "List 2-4 goals and 2-3 non-goals"
+    aiPrompt: "Define SMART goals and clarify boundaries by stating non-goals."
+
+  - id: user_stories
+    title: User Stories
+    description: Specific scenarios describing how users will interact with the feature.
+    required: true
+    placeholder: "As a [user type], I want to [action] so that [benefit]"
+    aiPrompt: "Generate user stories following the standard format with acceptance criteria."
+
+  - id: requirements
+    title: Functional Requirements
+    description: Detailed specifications of what the feature must do.
+    required: true
+    placeholder: "List specific, testable requirements"
+    aiPrompt: "Break down the solution into detailed functional requirements with priority levels."
+
+  - id: success_metrics
+    title: Success Metrics
+    description: How success will be measured after launch.
+    required: true
+    placeholder: "Define 2-3 key metrics with targets"
+    aiPrompt: "Define measurable KPIs with current baselines and target values."
+
+  - id: design_considerations
+    title: Design Considerations
+    description: UX principles, wireframes references, and design requirements.
+    required: false
+    placeholder: "Describe the user experience and any design requirements"
+    aiPrompt: "Outline key UX principles and design requirements for this feature."
+
+  - id: technical_considerations
+    title: Technical Considerations
+    description: Architecture notes, dependencies, and technical constraints.
+    required: false
+    placeholder: "Note any technical dependencies, constraints, or architecture decisions"
+    aiPrompt: "Identify technical dependencies, constraints, and architectural considerations."
+
+  - id: risks_and_mitigations
+    title: Risks & Mitigations
+    description: Potential risks and how they will be addressed.
+    required: true
+    placeholder: "What could go wrong? How will you prevent or handle it?"
+    aiPrompt: "Identify top risks with severity, likelihood, and mitigation strategies."
+
+  - id: timeline
+    title: Timeline & Milestones
+    description: High-level timeline and key milestones.
+    required: false
+    placeholder: "List major milestones"
+    aiPrompt: "Create a milestone-based timeline without specific date estimates."
+
+interviewQuestions:
+  - id: product_name
+    phase: context
+    question: "What's the name of this feature or product?"
+    hint: "A clear, descriptive name helps stakeholders understand what you're building."
+    inputType: text
+    required: true
+
+  - id: scope
+    phase: context
+    question: "What's the scope of this work?"
+    inputType: select
+    required: true
+    options:
+      - "New feature"
+      - "Enhancement to existing feature"
+      - "Bug fix / technical debt"
+
+  - id: stakeholders
+    phase: context
+    question: "Who needs to approve this?"
+    hint: "Select all roles that should review this PRD."
+    inputType: multiselect
+    required: true
+    options:
+      - "Engineering Lead"
+      - "Design Lead"
+      - "Product Lead"
+      - "Executive"
+      - "Legal/Compliance"
+
+  - id: problem_statement
+    phase: problem
+    question: "What problem are you solving?"
+    hint: "Focus on the user's pain point, not the solution. Be specific about who experiences this problem and when."
+    inputType: multiline
+    required: true
+
+  - id: target_users
+    phase: problem
+    question: "Who has this problem?"
+    hint: "Describe the primary user persona(s) affected."
+    inputType: multiline
+    required: true
+
+  - id: problem_evidence
+    phase: problem
+    question: "How do you know this is a real problem?"
+    hint: "Select all sources of evidence."
+    inputType: multiselect
+    required: true
+    options:
+      - "User research / interviews"
+      - "Support ticket analysis"
+      - "Competitors have it"
+      - "Stakeholder request"
+      - "Hypothesis (needs validation)"
+    followUps:
+      - condition:
+          field: problem_evidence
+          equals: "Hypothesis (needs validation)"
+        questions:
+          - id: validation_plan
+            phase: problem
+            question: "How will you validate this hypothesis before building?"
+            inputType: multiline
+            required: true
+
+  - id: impact_if_not_solved
+    phase: problem
+    question: "What happens if we don't solve this problem?"
+    hint: "Describe the impact on users and the business."
+    inputType: multiline
+    required: true
+
+  - id: solution_description
+    phase: solution
+    question: "Describe your proposed solution"
+    hint: "High-level description - the AI will help expand this."
+    inputType: multiline
+    required: true
+
+  - id: alternatives_considered
+    phase: solution
+    question: "What alternatives did you consider?"
+    hint: "List other approaches and why you chose this one."
+    inputType: multiline
+    required: true
+
+  - id: out_of_scope
+    phase: solution
+    question: "What's explicitly OUT of scope?"
+    hint: "Clarify boundaries to prevent scope creep."
+    inputType: multiline
+    required: true
+
+  - id: assumptions
+    phase: solution
+    question: "What assumptions are you making?"
+    hint: "List assumptions that, if wrong, would change your approach."
+    inputType: multiline
+    required: true
+
+  - id: primary_metric
+    phase: success
+    question: "What's the primary metric that shows success?"
+    hint: "e.g., 'Reduce support tickets by 30% within 3 months'"
+    inputType: text
+    required: true
+
+  - id: secondary_metrics
+    phase: success
+    question: "What secondary metrics will you track?"
+    hint: "List 2-3 additional metrics."
+    inputType: multiline
+    required: false
+
+  - id: risks
+    phase: success
+    question: "What are the top risks?"
+    hint: "What could go wrong and how will you mitigate it?"
+    inputType: multiline
+    required: true

@@ -99,14 +99,14 @@ Output: `<promise>PHASE2_COMPLETE</promise>`
 ## Phase 3: Template System
 
 ### Tasks
-- [ ] 3.1 Define Template schema (per §6.1)
-- [ ] 3.2 Create YAML template loader
-- [ ] 3.3 Create `standard-prd.yaml` template
-- [ ] 3.4 Create `one-pager.yaml` template
-- [ ] 3.5 Create `technical-spec.yaml` template
-- [ ] 3.6 Implement `aiprd templates` command (list templates)
-- [ ] 3.7 Implement `aiprd templates show <id>` command
-- [ ] 3.8 Write tests for template loading
+- [x] 3.1 Define Template schema (per §6.1)
+- [x] 3.2 Create YAML template loader
+- [x] 3.3 Create `standard-prd.yaml` template
+- [x] 3.4 Create `one-pager.yaml` template
+- [x] 3.5 Create `technical-spec.yaml` template
+- [x] 3.6 Implement `aiprd templates` command (list templates)
+- [x] 3.7 Implement `aiprd templates show <id>` command
+- [x] 3.8 Write tests for template loading
 
 ### Success Criteria
 - `aiprd templates` lists all available templates

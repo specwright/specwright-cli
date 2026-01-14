@@ -1,0 +1,176 @@
+id: technical-spec
+name: Technical Spec
+description: Detailed technical specification for engineering handoff. Use when the PRD is approved and you're ready to define the implementation approach.
+version: "1.0.0"
+category: handoff
+
+sections:
+  - id: overview
+    title: Technical Overview
+    description: High-level summary of the technical approach and key decisions.
+    required: true
+    placeholder: "Summarize the technical approach and architecture at a high level."
+    aiPrompt: "Write a concise technical overview covering architecture, key technologies, and approach."
+
+  - id: prd_reference
+    title: PRD Reference
+    description: Link to the approved PRD this spec implements.
+    required: true
+    placeholder: "Reference the approved PRD document."
+    aiPrompt: "Reference the source PRD and summarize the requirements being implemented."
+
+  - id: architecture
+    title: System Architecture
+    description: How the system is structured, components involved, and their interactions.
+    required: true
+    placeholder: "Describe the high-level architecture and component interactions."
+    aiPrompt: "Describe the system architecture with components, their responsibilities, and interactions."
+
+  - id: data_model
+    title: Data Model
+    description: Database schema changes, new entities, and data flow.
+    required: true
+    placeholder: "Define new data models, schema changes, and data relationships."
+    aiPrompt: "Define the data model including entities, relationships, and schema changes."
+
+  - id: api_design
+    title: API Design
+    description: New endpoints, request/response formats, and authentication requirements.
+    required: true
+    placeholder: "Define API endpoints with methods, paths, and payloads."
+    aiPrompt: "Define API endpoints with HTTP methods, paths, request/response schemas."
+
+  - id: implementation_plan
+    title: Implementation Plan
+    description: Phases, milestones, and order of implementation.
+    required: true
+    placeholder: "Break down the implementation into phases or milestones."
+    aiPrompt: "Create a phased implementation plan with clear milestones."
+
+  - id: testing_strategy
+    title: Testing Strategy
+    description: Unit, integration, and e2e testing approach.
+    required: true
+    placeholder: "Describe the testing approach and key test scenarios."
+    aiPrompt: "Define the testing strategy covering unit, integration, and e2e tests."
+
+  - id: security_considerations
+    title: Security Considerations
+    description: Authentication, authorization, data protection, and security risks.
+    required: true
+    placeholder: "Address security concerns and mitigations."
+    aiPrompt: "Identify security considerations and how they'll be addressed."
+
+  - id: performance
+    title: Performance Requirements
+    description: Latency targets, throughput, and scaling considerations.
+    required: false
+    placeholder: "Define performance requirements and targets."
+    aiPrompt: "Specify performance requirements including latency, throughput, and scaling."
+
+  - id: dependencies
+    title: Dependencies & Blockers
+    description: External dependencies, team dependencies, and potential blockers.
+    required: true
+    placeholder: "List dependencies on other teams, services, or external factors."
+    aiPrompt: "Identify all dependencies and potential blockers."
+
+  - id: rollout_plan
+    title: Rollout Plan
+    description: Deployment strategy, feature flags, and rollback plan.
+    required: true
+    placeholder: "Describe the deployment and rollout approach."
+    aiPrompt: "Define the rollout strategy including feature flags, staged rollout, and rollback."
+
+  - id: monitoring
+    title: Monitoring & Alerting
+    description: Key metrics to monitor and alerting thresholds.
+    required: false
+    placeholder: "Define monitoring metrics and alerting."
+    aiPrompt: "Specify monitoring requirements and alerting thresholds."
+
+interviewQuestions:
+  - id: feature_name
+    phase: context
+    question: "What feature are you specifying?"
+    hint: "This should match the approved PRD."
+    inputType: text
+    required: true
+
+  - id: prd_id
+    phase: context
+    question: "What's the PRD reference?"
+    hint: "Link or ID of the approved PRD."
+    inputType: text
+    required: true
+
+  - id: tech_lead
+    phase: context
+    question: "Who is the technical lead?"
+    inputType: text
+    required: true
+
+  - id: architecture_approach
+    phase: solution
+    question: "What's the high-level architecture approach?"
+    hint: "Describe the main components and how they interact."
+    inputType: multiline
+    required: true
+
+  - id: tech_stack
+    phase: solution
+    question: "What technologies will you use?"
+    hint: "Languages, frameworks, databases, etc."
+    inputType: multiline
+    required: true
+
+  - id: new_services
+    phase: solution
+    question: "Will you create new services or modify existing ones?"
+    inputType: select
+    required: true
+    options:
+      - "New service"
+      - "Modify existing service"
+      - "Both new and existing"
+
+  - id: data_changes
+    phase: solution
+    question: "What data model changes are needed?"
+    hint: "New tables, fields, migrations."
+    inputType: multiline
+    required: true
+
+  - id: api_changes
+    phase: solution
+    question: "What API changes are needed?"
+    hint: "New endpoints, modified endpoints, deprecations."
+    inputType: multiline
+    required: true
+
+  - id: dependencies
+    phase: solution
+    question: "What are the technical dependencies?"
+    hint: "Other teams, services, third-party APIs."
+    inputType: multiline
+    required: true
+
+  - id: testing_approach
+    phase: success
+    question: "How will you test this?"
+    hint: "Unit tests, integration tests, e2e tests, manual testing."
+    inputType: multiline
+    required: true
+
+  - id: rollout_strategy
+    phase: success
+    question: "What's the rollout strategy?"
+    hint: "Feature flags, percentage rollout, specific users first."
+    inputType: multiline
+    required: true
+
+  - id: rollback_plan
+    phase: success
+    question: "What's the rollback plan if something goes wrong?"
+    inputType: multiline
+    required: true

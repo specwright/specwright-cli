@@ -1,6 +1,6 @@
 # Build Progress
 
-## Status: Phase 2 Complete
+## Status: Phase 3 Complete
 
 ## Phase 1: Project Foundation
 - [x] 1.1 Initialize project with `pnpm init`, install dependencies
@@ -22,14 +22,14 @@
 - [x] 2.8 Write tests for all models and storage
 
 ## Phase 3: Template System
-- [ ] 3.1 Define Template schema (per §6.1)
-- [ ] 3.2 Create YAML template loader
-- [ ] 3.3 Create `standard-prd.yaml` template
-- [ ] 3.4 Create `one-pager.yaml` template
-- [ ] 3.5 Create `technical-spec.yaml` template
-- [ ] 3.6 Implement `aiprd templates` command (list templates)
-- [ ] 3.7 Implement `aiprd templates show <id>` command
-- [ ] 3.8 Write tests for template loading
+- [x] 3.1 Define Template schema (per §6.1)
+- [x] 3.2 Create YAML template loader
+- [x] 3.3 Create `standard-prd.yaml` template
+- [x] 3.4 Create `one-pager.yaml` template
+- [x] 3.5 Create `technical-spec.yaml` template
+- [x] 3.6 Implement `aiprd templates` command (list templates)
+- [x] 3.7 Implement `aiprd templates show <id>` command
+- [x] 3.8 Write tests for template loading
 
 ## Phase 4: LLM Adapter
 - [ ] 4.1 Define LLMAdapter interface
@@ -118,3 +118,8 @@
 - 2.1-2.4: Zod schemas for Document, Comment, Approval, Template with full validation
 - 2.5-2.7: Storage interface and FilesystemStorage with CRUD for all entities
 - 2.8: 46 tests passing (models + storage)
+
+[2026-01-14 23:09] Phase 3 Complete - Template System
+- 3.1-3.5: YAML template loader and 3 templates (standard-prd, one-pager, technical-spec)
+- 3.6-3.7: aiprd templates and aiprd templates show commands working
+- 3.8: 59 tests passing

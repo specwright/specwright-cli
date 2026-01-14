@@ -1,0 +1,116 @@
+id: one-pager
+name: One-Pager
+description: Single-page pitch document for getting stakeholder alignment before investing in full specification. Perfect for early-stage ideas needing executive buy-in.
+version: "1.0.0"
+category: exploration
+
+sections:
+  - id: problem
+    title: The Problem
+    description: 2-3 sentences describing what pain exists and for whom.
+    required: true
+    placeholder: "What pain exists? For whom? When do they experience it?"
+    aiPrompt: "Articulate the core problem in 2-3 impactful sentences."
+
+  - id: opportunity
+    title: The Opportunity
+    description: Why now? What's the upside? Market context?
+    required: true
+    placeholder: "Why is this worth solving now? What's the potential upside?"
+    aiPrompt: "Explain the market opportunity and timing urgency."
+
+  - id: approach
+    title: Proposed Approach
+    description: High-level direction, NOT detailed features. 3-5 bullets max.
+    required: true
+    placeholder: "How might we solve this? (direction, not details)"
+    aiPrompt: "Outline a high-level approach in 3-5 bullet points."
+
+  - id: success
+    title: Success Looks Like
+    description: Directional outcomes, not precise metrics yet.
+    required: true
+    placeholder: "What does success look like? (directional, not specific numbers)"
+    aiPrompt: "Describe success outcomes in directional terms."
+
+  - id: ask
+    title: What We Need
+    description: Decision needed, resources required, rough timeline.
+    required: true
+    placeholder: "What decision do you need? What resources? Rough timeline?"
+    aiPrompt: "Clearly state the ask: decision needed, resources, and timeline."
+
+  - id: risks
+    title: Risks & Open Questions
+    description: Top 3 things that could derail this.
+    required: true
+    placeholder: "What are the top 3 risks or open questions?"
+    aiPrompt: "List the top 3 risks or unknowns that could derail this."
+
+interviewQuestions:
+  - id: initiative_name
+    phase: context
+    question: "What's the name of this initiative?"
+    hint: "Keep it short and memorable."
+    inputType: text
+    required: true
+
+  - id: audience
+    phase: context
+    question: "Who is your primary audience for this one-pager?"
+    inputType: select
+    required: true
+    options:
+      - "Executive team"
+      - "Product leadership"
+      - "Engineering leadership"
+      - "Cross-functional stakeholders"
+
+  - id: problem_description
+    phase: problem
+    question: "What problem are you trying to solve?"
+    hint: "Be specific about who has this problem and what pain they experience."
+    inputType: multiline
+    required: true
+
+  - id: why_now
+    phase: problem
+    question: "Why should we solve this now?"
+    hint: "What makes this urgent or timely?"
+    inputType: multiline
+    required: true
+
+  - id: opportunity_size
+    phase: problem
+    question: "How big is the opportunity?"
+    hint: "Rough estimate of impact (users affected, revenue potential, strategic value)."
+    inputType: multiline
+    required: true
+
+  - id: solution_direction
+    phase: solution
+    question: "What's your proposed direction?"
+    hint: "High-level approach - 1-2 sentences is fine. Details will come later."
+    inputType: multiline
+    required: true
+
+  - id: decision_needed
+    phase: success
+    question: "What decision do you need?"
+    hint: "Be specific: approval to proceed, resources, buy-in, etc."
+    inputType: multiline
+    required: true
+
+  - id: resources_needed
+    phase: success
+    question: "What resources would you need?"
+    hint: "Rough estimate of people, time, budget."
+    inputType: multiline
+    required: true
+
+  - id: top_risks
+    phase: success
+    question: "What are the biggest risks or unknowns?"
+    hint: "List 2-3 things that could make this fail."
+    inputType: multiline
+    required: true
