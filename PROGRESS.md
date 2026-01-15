@@ -35,13 +35,13 @@
 - [x] 2.3.8 Write tests for fleet analytics
 
 ## Phase 2.4: Fleet Analytics CLI Commands
-- [ ] 2.4.1 Implement `aiprd fleet status` - portfolio health dashboard
-- [ ] 2.4.2 Implement `aiprd fleet themes` - show auto-clustered themes
-- [ ] 2.4.3 Implement `aiprd fleet duplicates` - show potential duplicates
-- [ ] 2.4.4 Implement `aiprd fleet dependencies` - show dependency graph
-- [ ] 2.4.5 Implement `aiprd fleet stale` - show PRDs needing attention
-- [ ] 2.4.6 Add colored output with status icons (matching SPEC.md format)
-- [ ] 2.4.7 Add --portfolio flag to scope to specific portfolio
+- [x] 2.4.1 Implement `aiprd fleet status` - portfolio health dashboard
+- [x] 2.4.2 Implement `aiprd fleet themes` - show auto-clustered themes
+- [x] 2.4.3 Implement `aiprd fleet duplicates` - show potential duplicates
+- [x] 2.4.4 Implement `aiprd fleet dependencies` - show dependency graph
+- [x] 2.4.5 Implement `aiprd fleet stale` - show PRDs needing attention
+- [x] 2.4.6 Add colored output with status icons (matching SPEC.md format)
+- [x] 2.4.7 Add --portfolio flag to scope to specific portfolio
 - [ ] 2.4.8 Write integration tests for fleet analytics commands
 
 ## Phase 2.5: Prioritization Frameworks

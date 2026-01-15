@@ -10,6 +10,7 @@ import {
   registerConfigCommand,
   registerEditCommand,
   registerExportCommand,
+  registerFleetCommands,
   registerListCommand,
   registerNewCommand,
   registerRequestReviewCommand,
@@ -38,5 +39,6 @@ registerRequestReviewCommand(program);
 registerAdvanceCommand(program);
 registerTemplatesCommand(program);
 registerConfigCommand(program);
+registerFleetCommands(program);
 
 program.parse();

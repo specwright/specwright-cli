@@ -12,6 +12,7 @@ export {
 export { registerConfigCommand } from './config.js';
 export { registerEditCommand } from './edit.js';
 export { registerExportCommand } from './export.js';
+export { registerFleetCommands } from './fleet.js';
 export { registerListCommand } from './list.js';
 export { registerNewCommand } from './new.js';
 export { registerReviewCommand } from './review.js';
