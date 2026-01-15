@@ -13,6 +13,7 @@ import {
   registerFleetCommands,
   registerListCommand,
   registerNewCommand,
+  registerPortfolioCommands,
   registerRequestReviewCommand,
   registerResolveCommand,
   registerReviewCommand,
@@ -40,5 +41,6 @@ registerAdvanceCommand(program);
 registerTemplatesCommand(program);
 registerConfigCommand(program);
 registerFleetCommands(program);
+registerPortfolioCommands(program);
 
 program.parse();

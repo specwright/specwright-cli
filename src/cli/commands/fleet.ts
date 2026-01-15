@@ -7,10 +7,17 @@ import chalk from 'chalk';
 import type { Command } from 'commander';
 import ora from 'ora';
 import { FleetEngine } from '../../core/fleet/index.js';
+import type { LLMAdapter } from '../../core/llm/adapter.js';
 import { ClaudeAdapter } from '../../core/llm/claude.js';
 import { MockEmbeddingAdapter } from '../../core/llm/voyage-embedding.js';
-import type { PortfolioHealth } from '../../models/index.js';
+import {
+  predictScoringFactors,
+  scoreDocument,
+  scoreOKRAlignment,
+} from '../../core/scoring/index.js';
+import type { OKR, PortfolioHealth, PriorityScore, ScoringFramework } from '../../models/index.js';
 import { FilesystemStorage } from '../../storage/filesystem.js';
+import type { Storage } from '../../storage/interface.js';
 import { loadConfig } from '../../utils/config.js';
 
 const DEFAULT_STORAGE_PATH = join(homedir(), '.aiprd', 'data');
@@ -20,11 +27,27 @@ export function registerFleetCommands(program: Command): void {
     .command('fleet')
     .description('Portfolio-scale fleet analytics and management');
 
+  // Analytics commands
   registerStatusCommand(fleet);
   registerThemesCommand(fleet);
   registerDuplicatesCommand(fleet);
   registerDependenciesCommand(fleet);
   registerStaleCommand(fleet);
+
+  // Operations commands
+  registerScoreCommand(fleet);
+  registerRankCommand(fleet);
+  registerPruneCommand(fleet);
+  registerMergeCommand(fleet);
+  registerAlignCommand(fleet);
+}
+
+export function registerPortfolioCommands(program: Command): void {
+  const portfolio = program.command('portfolio').description('Portfolio management commands');
+
+  registerPortfolioCreateCommand(portfolio);
+  registerPortfolioAddCommand(portfolio);
+  registerPortfolioListCommand(portfolio);
 }
 
 // Helper to create FleetEngine
@@ -384,4 +407,573 @@ async function runStaleCommand(portfolioId?: string): Promise<void> {
   }
 
   console.log(chalk.dim('Run `aiprd fleet prune` to archive stale PRDs.'));
+}
+
+// Helper to get storage and LLM
+async function getStorageAndLLM(): Promise<{ storage: Storage; llm: LLMAdapter }> {
+  const config = await loadConfig();
+  const storagePath = config.storage.path ?? DEFAULT_STORAGE_PATH;
+  const storage = new FilesystemStorage(storagePath);
+
+  const llm = new ClaudeAdapter({
+    provider: 'anthropic',
+    apiKey: config.anthropic.apiKey ?? process.env.ANTHROPIC_API_KEY ?? '',
+    model: config.anthropic.model ?? 'claude-sonnet-4-20250514',
+    maxTokens: config.anthropic.maxTokens ?? 4096,
+  });
+
+  return { storage, llm };
+}
+
+// Fleet score command
+function registerScoreCommand(fleet: Command): void {
+  fleet
+    .command('score')
+    .description('Score PRDs using prioritization frameworks')
+    .requiredOption('-f, --framework <type>', 'Scoring framework (ice, rice, wsjf)')
+    .option('-p, --portfolio <id>', 'Filter by portfolio ID')
+    .option('--ai', 'Use AI to predict scoring factors', false)
+    .action(async (options: { framework: string; portfolio?: string; ai?: boolean }) => {
+      try {
+        await runScoreCommand(options.framework as ScoringFramework, options.portfolio, options.ai);
+      } catch (error) {
+        console.error(chalk.red('Error:'), error instanceof Error ? error.message : error);
+        process.exit(1);
+      }
+    });
+}
+
+async function runScoreCommand(
+  framework: ScoringFramework,
+  portfolioId?: string,
+  useAI = false
+): Promise<void> {
+  if (!['ice', 'rice', 'wsjf'].includes(framework)) {
+    console.error(chalk.red(`Invalid framework: ${framework}. Use ice, rice, or wsjf.`));
+    process.exit(1);
+  }
+
+  const spinner = ora(`Scoring PRDs with ${framework.toUpperCase()}...`).start();
+
+  const { llm } = await getStorageAndLLM();
+  const engine = await createFleetEngine();
+  const documents = await engine.getDocuments(portfolioId);
+
+  if (documents.length === 0) {
+    spinner.stop();
+    console.log(chalk.yellow('\nNo documents to score.'));
+    return;
+  }
+
+  const scores: PriorityScore[] = [];
+
+  for (const doc of documents) {
+    let input = { document: doc };
+
+    if (useAI) {
+      const factors = await predictScoringFactors(doc, llm);
+      input = { ...input, ...factors };
+    }
+
+    const score = scoreDocument(input, framework);
+    scores.push(score);
+  }
+
+  spinner.stop();
+
+  // Sort by score descending
+  scores.sort((a, b) => b.score - a.score);
+
+  console.log(chalk.bold.cyan(`\n${framework.toUpperCase()} Scores\n`));
+
+  for (let i = 0; i < scores.length; i++) {
+    const score = scores[i];
+    if (!score) continue;
+    const doc = documents.find((d) => d.id === score.documentId);
+    const rank = i + 1;
+    const rankIcon = rank <= 3 ? ['\u{1F947}', '\u{1F948}', '\u{1F949}'][rank - 1] : `${rank}.`;
+
+    console.log(`${rankIcon} ${chalk.bold(doc?.title ?? score.documentId)}`);
+    console.log(`   Score: ${chalk.yellow(score.score.toFixed(2))}`);
+    printScoreDetails(score, framework);
+    console.log();
+  }
+}
+
+function printScoreDetails(score: PriorityScore, framework: ScoringFramework): void {
+  switch (framework) {
+    case 'ice':
+      console.log(
+        `   ${chalk.dim('I:')} ${score.impact} ${chalk.dim('C:')} ${score.confidence}% ${chalk.dim('E:')} ${score.ease}`
+      );
+      break;
+    case 'rice':
+      console.log(
+        `   ${chalk.dim('R:')} ${score.reach} ${chalk.dim('I:')} ${score.impact} ${chalk.dim('C:')} ${score.confidence}% ${chalk.dim('E:')} ${score.effort}w`
+      );
+      break;
+    case 'wsjf':
+      console.log(
+        `   ${chalk.dim('UV:')} ${score.userValue} ${chalk.dim('TC:')} ${score.timeCriticality} ${chalk.dim('RR:')} ${score.riskReduction} ${chalk.dim('JS:')} ${score.jobSize}`
+      );
+      break;
+  }
+}
+
+// Fleet rank command
+function registerRankCommand(fleet: Command): void {
+  fleet
+    .command('rank')
+    .description('Generate ranked backlog from scores')
+    .option('-p, --portfolio <id>', 'Filter by portfolio ID')
+    .option('-f, --framework <type>', 'Scoring framework', 'wsjf')
+    .option('-n, --top <number>', 'Show top N items', '20')
+    .action(async (options: { portfolio?: string; framework?: string; top?: string }) => {
+      try {
+        await runRankCommand(
+          options.portfolio,
+          (options.framework as ScoringFramework) ?? 'wsjf',
+          Number.parseInt(options.top ?? '20', 10)
+        );
+      } catch (error) {
+        console.error(chalk.red('Error:'), error instanceof Error ? error.message : error);
+        process.exit(1);
+      }
+    });
+}
+
+async function runRankCommand(
+  portfolioId?: string,
+  framework: ScoringFramework = 'wsjf',
+  topN = 20
+): Promise<void> {
+  const spinner = ora('Generating ranked backlog...').start();
+
+  const { llm } = await getStorageAndLLM();
+  const engine = await createFleetEngine();
+  const documents = await engine.getDocuments(portfolioId);
+
+  if (documents.length === 0) {
+    spinner.stop();
+    console.log(chalk.yellow('\nNo documents to rank.'));
+    return;
+  }
+
+  // Score all documents with AI-predicted factors
+  const scores: PriorityScore[] = [];
+  for (const doc of documents) {
+    const factors = await predictScoringFactors(doc, llm);
+    const score = scoreDocument({ ...factors, document: doc }, framework);
+    scores.push(score);
+  }
+
+  spinner.stop();
+
+  // Sort by score and take top N
+  scores.sort((a, b) => b.score - a.score);
+  const rankedScores = scores.slice(0, topN);
+
+  console.log(chalk.bold.cyan(`\nRanked Backlog (Top ${Math.min(topN, rankedScores.length)})\n`));
+  console.log(chalk.dim(`Using ${framework.toUpperCase()} with AI-predicted factors\n`));
+
+  for (let i = 0; i < rankedScores.length; i++) {
+    const score = rankedScores[i];
+    if (!score) continue;
+    const doc = documents.find((d) => d.id === score.documentId);
+    const rank = i + 1;
+
+    console.log(`${chalk.bold.white(`#${rank}`)} ${chalk.bold(doc?.title ?? score.documentId)}`);
+    console.log(`   ${chalk.dim('Score:')} ${chalk.yellow(score.score.toFixed(2))}`);
+    console.log(`   ${chalk.dim('Status:')} ${doc?.status.replace(/_/g, ' ')}`);
+  }
+}
+
+// Fleet prune command
+function registerPruneCommand(fleet: Command): void {
+  fleet
+    .command('prune')
+    .description('Archive stale PRDs (with confirmation)')
+    .option('-p, --portfolio <id>', 'Filter by portfolio ID')
+    .option('--dry-run', 'Show what would be archived without making changes', false)
+    .option('-y, --yes', 'Skip confirmation', false)
+    .action(async (options: { portfolio?: string; dryRun?: boolean; yes?: boolean }) => {
+      try {
+        await runPruneCommand(options.portfolio, options.dryRun, options.yes);
+      } catch (error) {
+        console.error(chalk.red('Error:'), error instanceof Error ? error.message : error);
+        process.exit(1);
+      }
+    });
+}
+
+async function runPruneCommand(
+  portfolioId?: string,
+  dryRun = false,
+  skipConfirmation = false
+): Promise<void> {
+  const spinner = ora('Finding stale PRDs to prune...').start();
+
+  const { storage } = await getStorageAndLLM();
+  const engine = await createFleetEngine();
+  const stalePrds = await engine.findStalePrds(portfolioId);
+
+  spinner.stop();
+
+  if (stalePrds.length === 0) {
+    console.log(chalk.green('\n\u2705 No stale PRDs to prune.'));
+    return;
+  }
+
+  console.log(chalk.bold.cyan(`\nPRDs to Archive (${stalePrds.length})\n`));
+
+  for (const { document, daysSinceUpdate } of stalePrds) {
+    console.log(`\u{1F4E6} ${document.title} ${chalk.dim(`(${daysSinceUpdate} days stale)`)}`);
+  }
+
+  if (dryRun) {
+    console.log(chalk.yellow('\n--dry-run: No changes made.'));
+    return;
+  }
+
+  if (!skipConfirmation) {
+    console.log(chalk.yellow(`\nThis will archive ${stalePrds.length} PRD(s).`));
+    console.log(chalk.dim('Run with --yes to skip confirmation, or --dry-run to preview.'));
+    return;
+  }
+
+  // Archive the PRDs
+  const archiveSpinner = ora('Archiving stale PRDs...').start();
+  let archived = 0;
+
+  for (const { document } of stalePrds) {
+    const result = await storage.updateDocument(document.id, {
+      status: 'archived',
+      updatedAt: new Date().toISOString(),
+    });
+    if (result.success) archived++;
+  }
+
+  archiveSpinner.stop();
+  console.log(chalk.green(`\n\u2705 Archived ${archived} PRD(s).`));
+}
+
+// Fleet merge command
+function registerMergeCommand(fleet: Command): void {
+  fleet
+    .command('merge <prd1> <prd2>')
+    .description('Merge two duplicate PRDs into one')
+    .option('--keep <which>', 'Which PRD to keep (1 or 2)', '1')
+    .option('--dry-run', 'Show what would be merged without making changes', false)
+    .action(async (prd1: string, prd2: string, options: { keep?: string; dryRun?: boolean }) => {
+      try {
+        await runMergeCommand(prd1, prd2, options.keep === '2' ? 2 : 1, options.dryRun);
+      } catch (error) {
+        console.error(chalk.red('Error:'), error instanceof Error ? error.message : error);
+        process.exit(1);
+      }
+    });
+}
+
+async function runMergeCommand(
+  prd1Id: string,
+  prd2Id: string,
+  keepPrd: 1 | 2,
+  dryRun = false
+): Promise<void> {
+  const spinner = ora('Analyzing PRDs for merge...').start();
+
+  const { storage } = await getStorageAndLLM();
+
+  const prd1Result = await storage.getDocument(prd1Id);
+  const prd2Result = await storage.getDocument(prd2Id);
+
+  if (!prd1Result.success) {
+    spinner.stop();
+    console.error(chalk.red(`\n\u274C PRD not found: ${prd1Id}`));
+    return;
+  }
+
+  if (!prd2Result.success) {
+    spinner.stop();
+    console.error(chalk.red(`\n\u274C PRD not found: ${prd2Id}`));
+    return;
+  }
+
+  spinner.stop();
+
+  const prd1 = prd1Result.data;
+  const prd2 = prd2Result.data;
+  const keepDoc = keepPrd === 1 ? prd1 : prd2;
+  const archiveDoc = keepPrd === 1 ? prd2 : prd1;
+
+  console.log(chalk.bold.cyan('\nMerge Plan\n'));
+  console.log(chalk.bold('Keep:'));
+  console.log(
+    `  ${chalk.green('\u2714')} ${keepDoc.title} ${chalk.dim(`(${keepDoc.id.slice(0, 8)})`)}`
+  );
+  console.log(`     Status: ${keepDoc.status.replace(/_/g, ' ')}`);
+  console.log();
+  console.log(chalk.bold('Archive:'));
+  console.log(
+    `  ${chalk.red('\u2716')} ${archiveDoc.title} ${chalk.dim(`(${archiveDoc.id.slice(0, 8)})`)}`
+  );
+  console.log(`     Status: ${archiveDoc.status.replace(/_/g, ' ')}`);
+  console.log();
+
+  if (dryRun) {
+    console.log(chalk.yellow('--dry-run: No changes made.'));
+    return;
+  }
+
+  const mergeSpinner = ora('Merging PRDs...').start();
+
+  // Archive the document to be removed
+  const archiveResult = await storage.updateDocument(archiveDoc.id, {
+    status: 'archived',
+    updatedAt: new Date().toISOString(),
+  });
+
+  // Add a note to the kept document about the merge
+  const mergedSections = { ...keepDoc.sections };
+  const mergeNote = `\n\n---\n_Merged from "${archiveDoc.title}" (${archiveDoc.id.slice(0, 8)}) on ${new Date().toLocaleDateString()}_`;
+
+  if (mergedSections.notes) {
+    mergedSections.notes += mergeNote;
+  } else {
+    mergedSections.notes = mergeNote.trim();
+  }
+
+  const updateResult = await storage.updateDocument(keepDoc.id, {
+    sections: mergedSections,
+    updatedAt: new Date().toISOString(),
+  });
+
+  mergeSpinner.stop();
+
+  if (archiveResult.success && updateResult.success) {
+    console.log(chalk.green('\n\u2705 PRDs merged successfully.'));
+    console.log(`   ${chalk.dim('Kept:')} ${keepDoc.title}`);
+    console.log(`   ${chalk.dim('Archived:')} ${archiveDoc.title}`);
+  } else {
+    console.error(chalk.red('\n\u274C Merge failed. Please check document status.'));
+  }
+}
+
+// Fleet align command (OKR alignment)
+function registerAlignCommand(fleet: Command): void {
+  fleet
+    .command('align')
+    .description('Score PRDs against OKRs')
+    .option('-p, --portfolio <id>', 'Filter by portfolio ID')
+    .option('--okrs <json>', 'OKRs as JSON string')
+    .action(async (options: { portfolio?: string; okrs?: string }) => {
+      try {
+        await runAlignCommand(options.portfolio, options.okrs);
+      } catch (error) {
+        console.error(chalk.red('Error:'), error instanceof Error ? error.message : error);
+        process.exit(1);
+      }
+    });
+}
+
+async function runAlignCommand(portfolioId?: string, okrsJson?: string): Promise<void> {
+  let okrs: OKR[] = [];
+
+  if (okrsJson) {
+    try {
+      okrs = JSON.parse(okrsJson) as OKR[];
+    } catch {
+      console.error(chalk.red('Invalid OKRs JSON. Expected format:'));
+      console.log(chalk.dim('[{"id": "okr-1", "objective": "...", "keyResults": ["..."]}]'));
+      process.exit(1);
+    }
+  }
+
+  if (okrs.length === 0) {
+    console.log(chalk.yellow('\nNo OKRs provided. Use --okrs to specify OKRs as JSON.'));
+    console.log(
+      chalk.dim(
+        'Example: --okrs \'[{"id":"o1","objective":"Increase revenue","keyResults":["Grow ARR 20%"]}]\''
+      )
+    );
+    return;
+  }
+
+  const spinner = ora('Analyzing OKR alignment...').start();
+
+  const { llm } = await getStorageAndLLM();
+  const engine = await createFleetEngine();
+  const documents = await engine.getDocuments(portfolioId);
+
+  if (documents.length === 0) {
+    spinner.stop();
+    console.log(chalk.yellow('\nNo documents to analyze.'));
+    return;
+  }
+
+  const scores: Array<{ doc: (typeof documents)[0]; score: PriorityScore }> = [];
+
+  for (const doc of documents) {
+    const score = await scoreOKRAlignment({ document: doc, okrs }, llm);
+    scores.push({ doc, score });
+  }
+
+  spinner.stop();
+
+  // Sort by alignment score descending
+  scores.sort((a, b) => b.score.score - a.score.score);
+
+  console.log(chalk.bold.cyan('\nOKR Alignment Scores\n'));
+
+  for (const okr of okrs) {
+    console.log(chalk.bold(`\u{1F3AF} ${okr.objective}`));
+    console.log(chalk.dim(`   Key Results: ${okr.keyResults.join(', ')}`));
+    console.log();
+  }
+
+  console.log(chalk.bold('PRD Alignment:\n'));
+
+  for (const { doc, score } of scores) {
+    const alignmentPct = Math.round(score.score);
+    const color = alignmentPct >= 70 ? chalk.green : alignmentPct >= 40 ? chalk.yellow : chalk.red;
+    const bar = '\u2588'.repeat(Math.floor(alignmentPct / 10));
+    const emptyBar = '\u2591'.repeat(10 - Math.floor(alignmentPct / 10));
+
+    console.log(`${color(bar)}${chalk.dim(emptyBar)} ${color(`${alignmentPct}%`)} ${doc.title}`);
+    if (score.aiConfidence !== undefined) {
+      console.log(`   ${chalk.dim(`AI Confidence: ${score.aiConfidence}%`)}`);
+    }
+  }
+}
+
+// Portfolio commands
+function registerPortfolioCreateCommand(portfolio: Command): void {
+  portfolio
+    .command('create <name>')
+    .description('Create a new portfolio')
+    .option('-d, --description <text>', 'Portfolio description')
+    .action(async (name: string, options: { description?: string }) => {
+      try {
+        await runPortfolioCreateCommand(name, options.description);
+      } catch (error) {
+        console.error(chalk.red('Error:'), error instanceof Error ? error.message : error);
+        process.exit(1);
+      }
+    });
+}
+
+async function runPortfolioCreateCommand(name: string, description?: string): Promise<void> {
+  const { storage } = await getStorageAndLLM();
+
+  const now = new Date().toISOString();
+  const id = `portfolio-${Date.now().toString(36)}`;
+
+  const result = await storage.createPortfolio({
+    id,
+    name,
+    description,
+    documents: [],
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  if (result.success) {
+    console.log(chalk.green(`\n\u2705 Created portfolio: ${name}`));
+    console.log(`   ${chalk.dim('ID:')} ${id}`);
+  } else {
+    console.error(chalk.red(`\n\u274C Failed to create portfolio: ${result.error}`));
+  }
+}
+
+function registerPortfolioAddCommand(portfolio: Command): void {
+  portfolio
+    .command('add <portfolio-id> <doc-id>')
+    .description('Add a document to a portfolio')
+    .action(async (portfolioId: string, docId: string) => {
+      try {
+        await runPortfolioAddCommand(portfolioId, docId);
+      } catch (error) {
+        console.error(chalk.red('Error:'), error instanceof Error ? error.message : error);
+        process.exit(1);
+      }
+    });
+}
+
+async function runPortfolioAddCommand(portfolioId: string, docId: string): Promise<void> {
+  const { storage } = await getStorageAndLLM();
+
+  const portfolioResult = await storage.getPortfolio(portfolioId);
+  if (!portfolioResult.success) {
+    console.error(chalk.red(`\n\u274C Portfolio not found: ${portfolioId}`));
+    return;
+  }
+
+  const docResult = await storage.getDocument(docId);
+  if (!docResult.success) {
+    console.error(chalk.red(`\n\u274C Document not found: ${docId}`));
+    return;
+  }
+
+  const portfolio = portfolioResult.data;
+  if (portfolio.documents.includes(docId)) {
+    console.log(chalk.yellow('\nDocument already in portfolio.'));
+    return;
+  }
+
+  const updateResult = await storage.updatePortfolio(portfolioId, {
+    documents: [...portfolio.documents, docId],
+    updatedAt: new Date().toISOString(),
+  });
+
+  if (updateResult.success) {
+    console.log(chalk.green('\n\u2705 Added document to portfolio.'));
+    console.log(`   ${chalk.dim('Portfolio:')} ${portfolio.name}`);
+    console.log(`   ${chalk.dim('Document:')} ${docResult.data.title}`);
+  } else {
+    console.error(chalk.red(`\n\u274C Failed to update portfolio: ${updateResult.error}`));
+  }
+}
+
+function registerPortfolioListCommand(portfolio: Command): void {
+  portfolio
+    .command('list')
+    .description('List all portfolios')
+    .action(async () => {
+      try {
+        await runPortfolioListCommand();
+      } catch (error) {
+        console.error(chalk.red('Error:'), error instanceof Error ? error.message : error);
+        process.exit(1);
+      }
+    });
+}
+
+async function runPortfolioListCommand(): Promise<void> {
+  const { storage } = await getStorageAndLLM();
+
+  const result = await storage.listPortfolios();
+  if (!result.success) {
+    console.error(chalk.red(`\n\u274C Failed to list portfolios: ${result.error}`));
+    return;
+  }
+
+  const portfolios = result.data;
+
+  if (portfolios.length === 0) {
+    console.log(chalk.yellow('\nNo portfolios found.'));
+    console.log(chalk.dim('Create one with: aiprd portfolio create <name>'));
+    return;
+  }
+
+  console.log(chalk.bold.cyan(`\nPortfolios (${portfolios.length})\n`));
+
+  for (const p of portfolios) {
+    console.log(chalk.bold(`\u{1F4C1} ${p.name}`));
+    console.log(`   ${chalk.dim('ID:')} ${p.id}`);
+    console.log(`   ${chalk.dim('Documents:')} ${p.documents.length}`);
+    if (p.description) {
+      console.log(`   ${chalk.dim('Description:')} ${p.description}`);
+    }
+    console.log();
+  }
 }

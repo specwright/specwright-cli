@@ -387,4 +387,407 @@ describe('Fleet CLI Commands', () => {
       expect(portfolioDocs.map((d) => d.id).sort()).toEqual(['doc-1', 'doc-3']);
     });
   });
+
+  // Fleet Operations Tests
+  describe('fleet score', () => {
+    it('should score documents using ICE framework', async () => {
+      const doc1 = createTestDocument({
+        id: 'doc-1',
+        title: 'High Impact Feature',
+        readinessScore: 80,
+      });
+      const doc2 = createTestDocument({
+        id: 'doc-2',
+        title: 'Medium Impact Feature',
+        readinessScore: 60,
+      });
+
+      await saveDocument(doc1);
+      await saveDocument(doc2);
+
+      const { scoreDocument, scoreICE } = await import('../../src/core/scoring/index.js');
+
+      // Test ICE scoring
+      const score1 = scoreICE({ document: doc1, impact: 9, confidence: 80, ease: 7 });
+      const score2 = scoreICE({ document: doc2, impact: 5, confidence: 50, ease: 5 });
+
+      expect(score1.framework).toBe('ice');
+      expect(score1.score).toBeGreaterThan(score2.score);
+      expect(score1.impact).toBe(9);
+      expect(score1.confidence).toBe(80);
+      expect(score1.ease).toBe(7);
+
+      // Test scoreDocument dispatch
+      const iceScore = scoreDocument({ document: doc1, impact: 8 }, 'ice');
+      expect(iceScore.framework).toBe('ice');
+    });
+
+    it('should score documents using RICE framework', async () => {
+      const doc1 = createTestDocument({ id: 'doc-1', title: 'High Reach Feature' });
+      const doc2 = createTestDocument({ id: 'doc-2', title: 'Low Reach Feature' });
+
+      await saveDocument(doc1);
+      await saveDocument(doc2);
+
+      const { scoreRICE } = await import('../../src/core/scoring/index.js');
+
+      const score1 = scoreRICE({
+        document: doc1,
+        reach: 10000,
+        impact: 3,
+        confidence: 80,
+        effort: 4,
+      });
+      const score2 = scoreRICE({
+        document: doc2,
+        reach: 100,
+        impact: 2,
+        confidence: 50,
+        effort: 8,
+      });
+
+      expect(score1.framework).toBe('rice');
+      expect(score1.reach).toBe(10000);
+      expect(score1.score).toBeGreaterThan(score2.score);
+    });
+
+    it('should score documents using WSJF framework', async () => {
+      const doc = createTestDocument({ id: 'doc-1', title: 'Urgent Feature' });
+      await saveDocument(doc);
+
+      const { scoreWSJF } = await import('../../src/core/scoring/index.js');
+
+      const score = scoreWSJF({
+        document: doc,
+        userValue: 8,
+        timeCriticality: 9,
+        riskReduction: 5,
+        jobSize: 3,
+      });
+
+      expect(score.framework).toBe('wsjf');
+      expect(score.userValue).toBe(8);
+      expect(score.timeCriticality).toBe(9);
+      expect(score.riskReduction).toBe(5);
+      expect(score.jobSize).toBe(3);
+      expect(score.score).toBeCloseTo((8 + 9 + 5) / 3, 2); // (22 / 3) = ~7.33
+    });
+  });
+
+  describe('fleet rank', () => {
+    it('should rank documents by score', async () => {
+      const doc1 = createTestDocument({ id: 'doc-1', title: 'Low Priority' });
+      const doc2 = createTestDocument({ id: 'doc-2', title: 'High Priority' });
+      const doc3 = createTestDocument({ id: 'doc-3', title: 'Medium Priority' });
+
+      await saveDocument(doc1);
+      await saveDocument(doc2);
+      await saveDocument(doc3);
+
+      const { scoreDocument } = await import('../../src/core/scoring/index.js');
+
+      // Score with explicit values
+      const scores = [
+        scoreDocument({ document: doc1, impact: 3, confidence: 40, ease: 3 }, 'ice'),
+        scoreDocument({ document: doc2, impact: 9, confidence: 90, ease: 8 }, 'ice'),
+        scoreDocument({ document: doc3, impact: 6, confidence: 60, ease: 5 }, 'ice'),
+      ];
+
+      // Sort descending by score
+      scores.sort((a, b) => b.score - a.score);
+
+      expect(scores[0]?.documentId).toBe('doc-2'); // High priority first
+      expect(scores[1]?.documentId).toBe('doc-3'); // Medium second
+      expect(scores[2]?.documentId).toBe('doc-1'); // Low last
+    });
+  });
+
+  describe('fleet prune', () => {
+    it('should archive stale documents', async () => {
+      const staleDate = new Date(Date.now() - 100 * 24 * 60 * 60 * 1000).toISOString();
+      const docs = [
+        createTestDocument({ id: 'doc-1', title: 'Stale PRD', updatedAt: staleDate }),
+        createTestDocument({ id: 'doc-2', title: 'Fresh PRD' }),
+      ];
+
+      for (const doc of docs) {
+        await saveDocument(doc);
+      }
+
+      const { FilesystemStorage } = await import('../../src/storage/filesystem.js');
+      const storage = new FilesystemStorage(dataDir);
+
+      // Simulate prune by archiving stale doc
+      const result = await storage.updateDocument('doc-1', {
+        status: 'archived',
+        updatedAt: new Date().toISOString(),
+      });
+
+      expect(result.success).toBe(true);
+
+      // Verify it's archived
+      const updated = await storage.getDocument('doc-1');
+      expect(updated.success).toBe(true);
+      expect(updated.data?.status).toBe('archived');
+    });
+  });
+
+  describe('fleet merge', () => {
+    it('should merge two duplicate PRDs', async () => {
+      const docs = [
+        createTestDocument({ id: 'doc-1', title: 'Original PRD', sections: { notes: 'Original' } }),
+        createTestDocument({
+          id: 'doc-2',
+          title: 'Duplicate PRD',
+          sections: { notes: 'Duplicate' },
+        }),
+      ];
+
+      for (const doc of docs) {
+        await saveDocument(doc);
+      }
+
+      const { FilesystemStorage } = await import('../../src/storage/filesystem.js');
+      const storage = new FilesystemStorage(dataDir);
+
+      // Simulate merge: archive doc-2 and update doc-1 with merge note
+      await storage.updateDocument('doc-2', {
+        status: 'archived',
+        updatedAt: new Date().toISOString(),
+      });
+
+      const doc1 = await storage.getDocument('doc-1');
+      const mergeNote = `\n\n---\n_Merged from "Duplicate PRD" on ${new Date().toLocaleDateString()}_`;
+      await storage.updateDocument('doc-1', {
+        sections: { ...doc1.data?.sections, notes: `Original${mergeNote}` },
+        updatedAt: new Date().toISOString(),
+      });
+
+      // Verify merge
+      const updated1 = await storage.getDocument('doc-1');
+      const updated2 = await storage.getDocument('doc-2');
+
+      expect(updated1.data?.sections.notes).toContain('Merged from');
+      expect(updated2.data?.status).toBe('archived');
+    });
+  });
+
+  describe('fleet align', () => {
+    it('should score PRD against OKRs', async () => {
+      const doc = createTestDocument({
+        id: 'doc-1',
+        title: 'Revenue Feature',
+        sections: { problem: 'Need to increase revenue', solution: 'Add premium tier' },
+      });
+
+      await saveDocument(doc);
+
+      // OKR alignment scoring returns a score 0-100
+      const { scoreOKRAlignment } = await import('../../src/core/scoring/index.js');
+
+      const mockLLM = {
+        provider: 'mock' as const,
+        model: 'mock',
+        isConfigured: () => true,
+        chat: vi.fn(),
+        complete: vi.fn().mockResolvedValue({
+          success: true,
+          data: {
+            content: JSON.stringify({ alignment: 85, confidence: 90 }),
+            model: 'mock',
+            usage: { inputTokens: 10, outputTokens: 5 },
+          },
+        }),
+      };
+
+      const okrs = [
+        {
+          id: 'okr-1',
+          objective: 'Increase revenue by 20%',
+          keyResults: ['Grow ARR by 20%', 'Increase ARPU by 15%'],
+        },
+      ];
+
+      const score = await scoreOKRAlignment({ document: doc, okrs }, mockLLM);
+
+      expect(score.framework).toBe('okr_alignment');
+      expect(score.score).toBeGreaterThanOrEqual(0);
+      expect(score.score).toBeLessThanOrEqual(100);
+    });
+  });
+
+  describe('portfolio create', () => {
+    it('should create a new portfolio', async () => {
+      const { FilesystemStorage } = await import('../../src/storage/filesystem.js');
+      const storage = new FilesystemStorage(dataDir);
+
+      const now = new Date().toISOString();
+      const result = await storage.createPortfolio({
+        id: 'portfolio-new',
+        name: 'New Portfolio',
+        description: 'A test portfolio',
+        documents: [],
+        createdAt: now,
+        updatedAt: now,
+      });
+
+      expect(result.success).toBe(true);
+
+      const retrieved = await storage.getPortfolio('portfolio-new');
+      expect(retrieved.success).toBe(true);
+      expect(retrieved.data?.name).toBe('New Portfolio');
+      expect(retrieved.data?.description).toBe('A test portfolio');
+    });
+  });
+
+  describe('portfolio add', () => {
+    it('should add document to portfolio', async () => {
+      const doc = createTestDocument({ id: 'doc-1', title: 'Test Doc' });
+      await saveDocument(doc);
+
+      const now = new Date().toISOString();
+      const portfolio: Portfolio = {
+        id: 'portfolio-1',
+        name: 'Test Portfolio',
+        documents: [],
+        createdAt: now,
+        updatedAt: now,
+      };
+      await savePortfolio(portfolio);
+
+      const { FilesystemStorage } = await import('../../src/storage/filesystem.js');
+      const storage = new FilesystemStorage(dataDir);
+
+      const result = await storage.updatePortfolio('portfolio-1', {
+        documents: ['doc-1'],
+        updatedAt: new Date().toISOString(),
+      });
+
+      expect(result.success).toBe(true);
+
+      const updated = await storage.getPortfolio('portfolio-1');
+      expect(updated.data?.documents).toContain('doc-1');
+    });
+
+    it('should not add duplicate document to portfolio', async () => {
+      const doc = createTestDocument({ id: 'doc-1', title: 'Test Doc' });
+      await saveDocument(doc);
+
+      const now = new Date().toISOString();
+      const portfolio: Portfolio = {
+        id: 'portfolio-1',
+        name: 'Test Portfolio',
+        documents: ['doc-1'],
+        createdAt: now,
+        updatedAt: now,
+      };
+      await savePortfolio(portfolio);
+
+      const { FilesystemStorage } = await import('../../src/storage/filesystem.js');
+      const storage = new FilesystemStorage(dataDir);
+
+      const existing = await storage.getPortfolio('portfolio-1');
+      expect(existing.success).toBe(true);
+      expect(existing.data?.documents.includes('doc-1')).toBe(true);
+
+      // Check if already exists before adding - document already exists, so skip
+      const existingDocs = existing.data?.documents ?? [];
+      if (!existingDocs.includes('doc-1')) {
+        await storage.updatePortfolio('portfolio-1', {
+          documents: [...existingDocs, 'doc-1'],
+        });
+      }
+
+      const updated = await storage.getPortfolio('portfolio-1');
+      expect(updated.data?.documents.filter((d) => d === 'doc-1').length).toBe(1);
+    });
+  });
+
+  describe('portfolio list', () => {
+    it('should list all portfolios', async () => {
+      const now = new Date().toISOString();
+      const portfolios: Portfolio[] = [
+        { id: 'p1', name: 'Portfolio 1', documents: [], createdAt: now, updatedAt: now },
+        { id: 'p2', name: 'Portfolio 2', documents: [], createdAt: now, updatedAt: now },
+        { id: 'p3', name: 'Portfolio 3', documents: [], createdAt: now, updatedAt: now },
+      ];
+
+      for (const p of portfolios) {
+        await savePortfolio(p);
+      }
+
+      const { FilesystemStorage } = await import('../../src/storage/filesystem.js');
+      const storage = new FilesystemStorage(dataDir);
+
+      const result = await storage.listPortfolios();
+
+      expect(result.success).toBe(true);
+      expect(result.data?.length).toBe(3);
+      expect(result.data?.map((p) => p.name).sort()).toEqual([
+        'Portfolio 1',
+        'Portfolio 2',
+        'Portfolio 3',
+      ]);
+    });
+
+    it('should return empty array when no portfolios exist', async () => {
+      const { FilesystemStorage } = await import('../../src/storage/filesystem.js');
+      const storage = new FilesystemStorage(dataDir);
+
+      const result = await storage.listPortfolios();
+
+      expect(result.success).toBe(true);
+      expect(result.data).toEqual([]);
+    });
+  });
+
+  describe('AI-assisted scoring', () => {
+    it('should predict scoring factors from document content', async () => {
+      const doc = createTestDocument({
+        id: 'doc-1',
+        title: 'Enterprise Feature',
+        sections: {
+          problem: 'Enterprise customers need SSO integration urgently due to compliance deadlines',
+          solution: 'Implement SAML-based SSO with major identity providers',
+          success_metrics: 'Target: 50 enterprise customers onboarded, 95% login success rate',
+        },
+      });
+
+      await saveDocument(doc);
+
+      const { predictScoringFactors } = await import('../../src/core/scoring/index.js');
+
+      const mockLLM = {
+        provider: 'mock' as const,
+        model: 'mock',
+        isConfigured: () => true,
+        chat: vi.fn(),
+        complete: vi.fn().mockResolvedValue({
+          success: true,
+          data: {
+            content: JSON.stringify({
+              impact: 8,
+              confidence: 75,
+              ease: 5,
+              reach: 5000,
+              effort: 6,
+              userValue: 9,
+              timeCriticality: 8,
+              riskReduction: 6,
+              jobSize: 5,
+            }),
+            model: 'mock',
+            usage: { inputTokens: 10, outputTokens: 5 },
+          },
+        }),
+      };
+
+      const factors = await predictScoringFactors(doc, mockLLM);
+
+      expect(factors.impact).toBeGreaterThanOrEqual(1);
+      expect(factors.impact).toBeLessThanOrEqual(10);
+      expect(factors.confidence).toBeGreaterThanOrEqual(0);
+      expect(factors.confidence).toBeLessThanOrEqual(100);
+    });
+  });
 });

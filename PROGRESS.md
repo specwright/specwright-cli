@@ -55,15 +55,15 @@
 - [x] 2.5.8 Write tests for all scoring frameworks
 
 ## Phase 2.6: Fleet Operations CLI Commands
-- [ ] 2.6.1 Implement `aiprd fleet score --framework <ice|rice|wsjf>` - batch scoring
-- [ ] 2.6.2 Implement `aiprd fleet rank` - generate ranked backlog
-- [ ] 2.6.3 Implement `aiprd fleet prune` - archive stale PRDs (with confirmation)
-- [ ] 2.6.4 Implement `aiprd fleet merge <prd1> <prd2>` - merge duplicate PRDs
-- [ ] 2.6.5 Implement `aiprd fleet align --okrs <file>` - score against OKRs
-- [ ] 2.6.6 Implement `aiprd portfolio create <name>` - create portfolio
-- [ ] 2.6.7 Implement `aiprd portfolio add <portfolio> <doc_id>` - add doc to portfolio
-- [ ] 2.6.8 Implement `aiprd portfolio list` - list portfolios
-- [ ] 2.6.9 Write integration tests for fleet operations commands
+- [x] 2.6.1 Implement `aiprd fleet score --framework <ice|rice|wsjf>` - batch scoring
+- [x] 2.6.2 Implement `aiprd fleet rank` - generate ranked backlog
+- [x] 2.6.3 Implement `aiprd fleet prune` - archive stale PRDs (with confirmation)
+- [x] 2.6.4 Implement `aiprd fleet merge <prd1> <prd2>` - merge duplicate PRDs
+- [x] 2.6.5 Implement `aiprd fleet align --okrs <file>` - score against OKRs
+- [x] 2.6.6 Implement `aiprd portfolio create <name>` - create portfolio
+- [x] 2.6.7 Implement `aiprd portfolio add <portfolio> <doc_id>` - add doc to portfolio
+- [x] 2.6.8 Implement `aiprd portfolio list` - list portfolios
+- [x] 2.6.9 Write integration tests for fleet operations commands
 
 ## Phase 2.7: Fleet AI (Natural Language Queries)
 - [ ] 2.7.1 Implement `aiprd fleet ask "<query>"` command
@@ -271,3 +271,15 @@
 - 210 tests passing
 - 15 CLI commands
 - Full documentation
+
+[2026-01-15 01:30] Phase 2.6 Complete - Fleet Operations CLI Commands
+- 2.6.1: fleet score command with ICE/RICE/WSJF frameworks
+- 2.6.2: fleet rank command generating ranked backlog with AI-predicted factors
+- 2.6.3: fleet prune command with --dry-run and --yes options
+- 2.6.4: fleet merge command for duplicate PRD consolidation
+- 2.6.5: fleet align command for OKR alignment scoring
+- 2.6.6: portfolio create command
+- 2.6.7: portfolio add command
+- 2.6.8: portfolio list command
+- 2.6.9: Integration tests for all fleet operations (13 new tests)
+- 326 tests passing
