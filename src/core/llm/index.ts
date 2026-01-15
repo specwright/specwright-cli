@@ -22,6 +22,12 @@ export {
 } from './embedding.js';
 
 export {
+  createEmbeddingAdapter,
+  MockEmbeddingAdapter,
+  VoyageEmbeddingAdapter,
+} from './voyage-embedding.js';
+
+export {
   COLLABORATION_SYSTEM_PROMPT,
   CORE_SYSTEM_PROMPT,
   GENERATION_SYSTEM_PROMPT,
