@@ -48,3 +48,7 @@ temp/
 
 # TypeScript cache
 *.tsbuildinfo
+
+# Local overrides
+*.local.md
+*.local.json
