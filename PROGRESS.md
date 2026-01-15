@@ -25,13 +25,13 @@
 - [x] 2.2.7 Write tests for embedding and clustering
 
 ## Phase 2.3: Fleet Analytics Engine
-- [ ] 2.3.1 Create FleetEngine class as orchestrator for fleet operations
-- [ ] 2.3.2 Implement getPortfolioHealth() - compute health metrics
-- [ ] 2.3.3 Implement getThemes() - cluster PRDs into themes
-- [ ] 2.3.4 Implement detectDuplicates() - find similar PRDs (>0.85 cosine similarity)
-- [ ] 2.3.5 Implement detectDependencies() - AI-assisted dependency detection
-- [ ] 2.3.6 Implement findStalePrds() - PRDs not updated in 90+ days
-- [ ] 2.3.7 Implement getBottlenecks() - teams/resources blocking multiple PRDs
+- [x] 2.3.1 Create FleetEngine class as orchestrator for fleet operations
+- [x] 2.3.2 Implement getPortfolioHealth() - compute health metrics
+- [x] 2.3.3 Implement getThemes() - cluster PRDs into themes
+- [x] 2.3.4 Implement detectDuplicates() - find similar PRDs (>0.85 cosine similarity)
+- [x] 2.3.5 Implement detectDependencies() - AI-assisted dependency detection
+- [x] 2.3.6 Implement findStalePrds() - PRDs not updated in 90+ days
+- [x] 2.3.7 Implement getBottlenecks() - teams/resources blocking multiple PRDs
 - [ ] 2.3.8 Write tests for fleet analytics
 
 ## Phase 2.4: Fleet Analytics CLI Commands

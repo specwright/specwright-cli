@@ -13,3 +13,12 @@ export {
   type ClusteringOptions,
   type ClusterResult,
 } from './clustering.js';
+
+export {
+  FleetEngine,
+  type BottleneckResult,
+  type DependencyResult,
+  type DuplicateCandidate,
+  type FleetEngineConfig,
+  type ThemeResult,
+} from './engine.js';
