@@ -42,7 +42,7 @@
 - [x] 2.4.5 Implement `aiprd fleet stale` - show PRDs needing attention
 - [x] 2.4.6 Add colored output with status icons (matching SPEC.md format)
 - [x] 2.4.7 Add --portfolio flag to scope to specific portfolio
-- [ ] 2.4.8 Write integration tests for fleet analytics commands
+- [x] 2.4.8 Write integration tests for fleet analytics commands
 
 ## Phase 2.5: Prioritization Frameworks
 - [ ] 2.5.1 Define ScoringFramework type (ice, rice, wsjf, okr_alignment)
