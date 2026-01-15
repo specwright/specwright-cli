@@ -18,7 +18,7 @@
 ## Phase 2.2: Embedding & Clustering Infrastructure
 - [x] 2.2.1 Create EmbeddingAdapter interface (embed text -> vector)
 - [x] 2.2.2 Implement ClaudeEmbeddingAdapter using voyage-3 or similar
-- [ ] 2.2.3 Add embedding cache to avoid re-computing (store in portfolio)
+- [x] 2.2.3 Add embedding cache to avoid re-computing (store in portfolio)
 - [ ] 2.2.4 Implement K-means clustering algorithm (use ml-kmeans or similar lib)
 - [ ] 2.2.5 Implement cluster labeling via LLM (generate 2-3 word theme names)
 - [x] 2.2.6 Implement cosine similarity function for duplicate detection
