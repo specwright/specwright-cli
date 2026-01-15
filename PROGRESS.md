@@ -32,7 +32,7 @@
 - [x] 2.3.5 Implement detectDependencies() - AI-assisted dependency detection
 - [x] 2.3.6 Implement findStalePrds() - PRDs not updated in 90+ days
 - [x] 2.3.7 Implement getBottlenecks() - teams/resources blocking multiple PRDs
-- [ ] 2.3.8 Write tests for fleet analytics
+- [x] 2.3.8 Write tests for fleet analytics
 
 ## Phase 2.4: Fleet Analytics CLI Commands
 - [ ] 2.4.1 Implement `aiprd fleet status` - portfolio health dashboard
