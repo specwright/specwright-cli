@@ -45,14 +45,14 @@
 - [x] 2.4.8 Write integration tests for fleet analytics commands
 
 ## Phase 2.5: Prioritization Frameworks
-- [ ] 2.5.1 Define ScoringFramework type (ice, rice, wsjf, okr_alignment)
-- [ ] 2.5.2 Implement ICE scorer (Impact x Confidence x Ease)
-- [ ] 2.5.3 Implement RICE scorer (Reach x Impact x Confidence / Effort)
-- [ ] 2.5.4 Implement WSJF scorer (Cost of Delay / Job Size)
-- [ ] 2.5.5 Implement OKR alignment scorer (score PRDs against OKRs)
-- [ ] 2.5.6 Add AI-assisted value prediction for scoring factors
-- [ ] 2.5.7 Implement tiered prioritization (ICE filter -> OKR -> WSJF deep score)
-- [ ] 2.5.8 Write tests for all scoring frameworks
+- [x] 2.5.1 Define ScoringFramework type (ice, rice, wsjf, okr_alignment)
+- [x] 2.5.2 Implement ICE scorer (Impact x Confidence x Ease)
+- [x] 2.5.3 Implement RICE scorer (Reach x Impact x Confidence / Effort)
+- [x] 2.5.4 Implement WSJF scorer (Cost of Delay / Job Size)
+- [x] 2.5.5 Implement OKR alignment scorer (score PRDs against OKRs)
+- [x] 2.5.6 Add AI-assisted value prediction for scoring factors
+- [x] 2.5.7 Implement tiered prioritization (ICE filter -> OKR -> WSJF deep score)
+- [x] 2.5.8 Write tests for all scoring frameworks
 
 ## Phase 2.6: Fleet Operations CLI Commands
 - [ ] 2.6.1 Implement `aiprd fleet score --framework <ice|rice|wsjf>` - batch scoring
