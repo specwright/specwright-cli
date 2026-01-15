@@ -147,6 +147,108 @@ aiprd config set anthropic.model claude-sonnet-4-20250514
 aiprd config set storage.path ~/.aiprd/data
 ```
 
+## Fleet Management (Portfolio-Scale Analytics)
+
+Manage and analyze your entire portfolio of PRDs.
+
+### Portfolio Health Dashboard
+
+```bash
+# Show portfolio health metrics
+aiprd fleet status
+
+# Filter by portfolio
+aiprd fleet status --portfolio my-portfolio
+```
+
+### Theme Detection
+
+```bash
+# Auto-cluster PRDs into themes
+aiprd fleet themes
+
+# Limit number of themes
+aiprd fleet themes --num-themes 5
+```
+
+### Duplicate Detection
+
+```bash
+# Find potential duplicate PRDs
+aiprd fleet duplicates
+```
+
+### Dependency Analysis
+
+```bash
+# Show dependency graph between PRDs
+aiprd fleet dependencies
+```
+
+### Stale PRD Detection
+
+```bash
+# Find PRDs not updated in 90+ days
+aiprd fleet stale
+
+# Archive stale PRDs
+aiprd fleet prune --dry-run  # Preview first
+aiprd fleet prune --yes      # Execute
+```
+
+### Prioritization
+
+```bash
+# Score PRDs using different frameworks
+aiprd fleet score --framework ice   # Impact × Confidence × Ease
+aiprd fleet score --framework rice  # Reach × Impact × Confidence / Effort
+aiprd fleet score --framework wsjf  # Cost of Delay / Job Size
+
+# Use AI to predict scoring factors
+aiprd fleet score --framework wsjf --ai
+
+# Generate ranked backlog
+aiprd fleet rank --top 10
+```
+
+### OKR Alignment
+
+```bash
+# Score PRDs against company OKRs
+aiprd fleet align --okrs '[{"id":"o1","objective":"Grow revenue 20%","keyResults":["Increase ARPU"]}]'
+```
+
+### Merge Duplicates
+
+```bash
+# Merge two duplicate PRDs
+aiprd fleet merge <prd1-id> <prd2-id>
+aiprd fleet merge <prd1-id> <prd2-id> --keep 2  # Keep second PRD
+```
+
+### Natural Language Queries
+
+```bash
+# Ask questions about your portfolio
+aiprd fleet ask "How many PRDs are in draft status?"
+aiprd fleet ask "Which PRDs mention authentication?"
+aiprd fleet ask "Compare the checkout and payment PRDs"
+aiprd fleet ask "Summarize the portfolio health"
+```
+
+### Portfolio Organization
+
+```bash
+# Create a portfolio
+aiprd portfolio create "Mobile Team"
+
+# Add PRDs to portfolio
+aiprd portfolio add <portfolio-id> <doc-id>
+
+# List portfolios
+aiprd portfolio list
+```
+
 ## Document Status Workflow
 
 Documents progress through the following statuses:

@@ -41,7 +41,8 @@ aiprd/
 │   │       ├── export.ts
 │   │       ├── templates.ts
 │   │       ├── config.ts
-│   │       └── list.ts
+│   │       ├── list.ts
+│   │       └── fleet.ts         # Fleet & Portfolio commands
 │   ├── core/
 │   │   ├── interview/
 │   │   │   ├── engine.ts      # Interview flow logic
@@ -60,6 +61,10 @@ aiprd/
 │   │   │   ├── comments.ts    # Comment system
 │   │   │   ├── approvals.ts   # Approval workflow
 │   │   │   └── status.ts      # Document states
+│   │   ├── fleet/
+│   │   │   └── engine.ts      # Fleet analytics engine
+│   │   ├── scoring/
+│   │   │   └── scorers.ts     # ICE, RICE, WSJF scorers
 │   │   └── llm/
 │   │       ├── adapter.ts     # LLM interface
 │   │       ├── claude.ts      # Claude implementation
@@ -72,7 +77,8 @@ aiprd/
 │   │   ├── document.ts        # Document schema
 │   │   ├── comment.ts         # Comment schema
 │   │   ├── approval.ts        # Approval schema
-│   │   └── template.ts        # Template schema
+│   │   ├── template.ts        # Template schema
+│   │   └── portfolio.ts       # Portfolio & scoring schemas
 │   ├── storage/
 │   │   ├── interface.ts       # Storage interface
 │   │   └── filesystem.ts      # Local file storage
@@ -130,6 +136,28 @@ aiprd export <doc_id> --to markdown    # Export to markdown
 # Configuration
 aiprd config                           # Show config
 aiprd config set <key> <value>         # Set config value
+
+# Fleet Management (Portfolio-Scale Analytics)
+aiprd fleet status                     # Portfolio health dashboard
+aiprd fleet themes                     # Auto-cluster PRDs into themes
+aiprd fleet duplicates                 # Detect potential duplicate PRDs
+aiprd fleet dependencies               # Show dependency graph
+aiprd fleet stale                      # Find PRDs needing attention
+
+# Fleet Operations
+aiprd fleet score -f <ice|rice|wsjf>   # Score PRDs using framework
+aiprd fleet rank                       # Generate AI-ranked backlog
+aiprd fleet prune                      # Archive stale PRDs
+aiprd fleet merge <prd1> <prd2>        # Merge duplicate PRDs
+aiprd fleet align --okrs <json>        # Score against OKRs
+
+# Fleet AI
+aiprd fleet ask "<query>"              # Natural language portfolio queries
+
+# Portfolio Organization
+aiprd portfolio create <name>          # Create portfolio
+aiprd portfolio add <portfolio> <doc>  # Add doc to portfolio
+aiprd portfolio list                   # List portfolios
 ```
 
 ## Coding Standards

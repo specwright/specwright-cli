@@ -80,7 +80,16 @@ async function createFleetEngine(): Promise<FleetEngine> {
 function registerStatusCommand(fleet: Command): void {
   fleet
     .command('status')
-    .description('Show portfolio health dashboard')
+    .description(
+      `Show portfolio health dashboard with key metrics
+
+Displays:
+  - Total PRD counts by status (draft, approved, active)
+  - Average readiness score with color coding
+  - Stale PRDs that haven't been updated in 90+ days
+  - PRDs with blockers and missing metrics
+  - Risk and horizon distribution across portfolio`
+    )
     .option('-p, --portfolio <id>', 'Filter by portfolio ID')
     .action(async (options: { portfolio?: string }) => {
       try {
@@ -182,7 +191,13 @@ function printHealthDashboard(health: PortfolioHealth, portfolioId?: string): vo
 function registerThemesCommand(fleet: Command): void {
   fleet
     .command('themes')
-    .description('Show auto-clustered themes')
+    .description(
+      `Auto-cluster PRDs into semantic themes using AI
+
+Uses embedding vectors to group similar PRDs together, then generates
+descriptive theme names using AI. Helps identify focus areas and related
+work across your portfolio.`
+    )
     .option('-p, --portfolio <id>', 'Filter by portfolio ID')
     .option('-n, --num-themes <number>', 'Number of themes to generate', '10')
     .action(async (options: { portfolio?: string; numThemes?: string }) => {
@@ -224,7 +239,15 @@ async function runThemesCommand(portfolioId?: string, numThemes = 10): Promise<v
 function registerDuplicatesCommand(fleet: Command): void {
   fleet
     .command('duplicates')
-    .description('Show potential duplicate PRDs')
+    .description(
+      `Detect potential duplicate PRDs using semantic similarity
+
+Compares PRD content using embedding vectors to find documents that may
+cover the same topic. Provides recommendations:
+  - merge: High similarity (>95%), likely duplicates
+  - review: Moderate similarity (85-95%), manual review suggested
+  - ignore: Lower similarity, probably distinct`
+    )
     .option('-p, --portfolio <id>', 'Filter by portfolio ID')
     .option('-t, --threshold <number>', 'Similarity threshold (0-1)', '0.85')
     .action(async (options: { portfolio?: string; threshold?: string }) => {
@@ -293,7 +316,15 @@ function getRecommendationColor(
 function registerDependenciesCommand(fleet: Command): void {
   fleet
     .command('dependencies')
-    .description('Show dependency graph between PRDs')
+    .description(
+      `Show dependency graph between PRDs
+
+Detects both explicit dependencies (mentioned in text) and AI-detected
+implicit dependencies. Groups results by type:
+  - Blocking: PRD A must complete before PRD B can start
+  - Informational: PRD A informs/relates to PRD B
+  - Shared Resource: Both PRDs use same team/API/resource`
+    )
     .option('-p, --portfolio <id>', 'Filter by portfolio ID')
     .action(async (options: { portfolio?: string }) => {
       try {
@@ -371,7 +402,17 @@ function printDependency(dep: {
 function registerStaleCommand(fleet: Command): void {
   fleet
     .command('stale')
-    .description('Show PRDs needing attention (90+ days without update)')
+    .description(
+      `Show PRDs that haven't been updated recently
+
+Lists PRDs that may need attention based on last update date. Color codes
+by severity:
+  - Red: 180+ days stale (critical)
+  - Yellow: 120-180 days stale (warning)
+  - Gray: 90-120 days stale (notice)
+
+Use 'fleet prune' to archive stale PRDs.`
+    )
     .option('-p, --portfolio <id>', 'Filter by portfolio ID')
     .option('-d, --days <number>', 'Days threshold for stale', '90')
     .action(async (options: { portfolio?: string; days?: string }) => {
@@ -432,7 +473,16 @@ async function getStorageAndLLM(): Promise<{ storage: Storage; llm: LLMAdapter }
 function registerScoreCommand(fleet: Command): void {
   fleet
     .command('score')
-    .description('Score PRDs using prioritization frameworks')
+    .description(
+      `Score PRDs using prioritization frameworks
+
+Frameworks:
+  ice  - Impact × Confidence × Ease (quick assessment)
+  rice - Reach × Impact × Confidence / Effort (product teams)
+  wsjf - Cost of Delay / Job Size (SAFe methodology)
+
+Use --ai to have AI predict scoring factors from PRD content.`
+    )
     .requiredOption('-f, --framework <type>', 'Scoring framework (ice, rice, wsjf)')
     .option('-p, --portfolio <id>', 'Filter by portfolio ID')
     .option('--ai', 'Use AI to predict scoring factors', false)
@@ -527,7 +577,13 @@ function printScoreDetails(score: PriorityScore, framework: ScoringFramework): v
 function registerRankCommand(fleet: Command): void {
   fleet
     .command('rank')
-    .description('Generate ranked backlog from scores')
+    .description(
+      `Generate AI-powered ranked backlog
+
+Uses AI to analyze PRD content and predict scoring factors, then ranks
+all PRDs using the specified framework. Great for sprint planning or
+prioritization reviews.`
+    )
     .option('-p, --portfolio <id>', 'Filter by portfolio ID')
     .option('-f, --framework <type>', 'Scoring framework', 'wsjf')
     .option('-n, --top <number>', 'Show top N items', '20')
@@ -595,7 +651,15 @@ async function runRankCommand(
 function registerPruneCommand(fleet: Command): void {
   fleet
     .command('prune')
-    .description('Archive stale PRDs (with confirmation)')
+    .description(
+      `Archive stale PRDs to clean up portfolio
+
+Archives PRDs that haven't been updated in 90+ days. Use flags for safety:
+  --dry-run  Preview what would be archived (recommended first)
+  --yes      Skip confirmation prompt
+
+Archived PRDs are not deleted, just moved to 'archived' status.`
+    )
     .option('-p, --portfolio <id>', 'Filter by portfolio ID')
     .option('--dry-run', 'Show what would be archived without making changes', false)
     .option('-y, --yes', 'Skip confirmation', false)
@@ -664,7 +728,15 @@ async function runPruneCommand(
 function registerMergeCommand(fleet: Command): void {
   fleet
     .command('merge <prd1> <prd2>')
-    .description('Merge two duplicate PRDs into one')
+    .description(
+      `Merge two duplicate PRDs into one
+
+Consolidates duplicate PRDs detected by 'fleet duplicates'. The kept
+PRD gets a note about the merge, the other is archived.
+
+Use --keep to specify which PRD to keep (1 or 2, defaults to 1).
+Use --dry-run to preview the merge without making changes.`
+    )
     .option('--keep <which>', 'Which PRD to keep (1 or 2)', '1')
     .option('--dry-run', 'Show what would be merged without making changes', false)
     .action(async (prd1: string, prd2: string, options: { keep?: string; dryRun?: boolean }) => {
@@ -766,7 +838,15 @@ async function runMergeCommand(
 function registerAlignCommand(fleet: Command): void {
   fleet
     .command('align')
-    .description('Score PRDs against OKRs')
+    .description(
+      `Score PRD alignment against company OKRs
+
+Uses AI to analyze how well each PRD aligns with your OKRs. Shows
+alignment percentage with visual bar and confidence score.
+
+Example:
+  aiprd fleet align --okrs '[{"id":"o1","objective":"Grow revenue 20%","keyResults":["Increase ARPU"]}]'`
+    )
     .option('-p, --portfolio <id>', 'Filter by portfolio ID')
     .option('--okrs <json>', 'OKRs as JSON string')
     .action(async (options: { portfolio?: string; okrs?: string }) => {
@@ -853,7 +933,12 @@ async function runAlignCommand(portfolioId?: string, okrsJson?: string): Promise
 function registerPortfolioCreateCommand(portfolio: Command): void {
   portfolio
     .command('create <name>')
-    .description('Create a new portfolio')
+    .description(
+      `Create a new portfolio to organize PRDs
+
+Portfolios group related PRDs together (e.g., by product area, team,
+or initiative). Use portfolios to scope fleet commands to specific subsets.`
+    )
     .option('-d, --description <text>', 'Portfolio description')
     .action(async (name: string, options: { description?: string }) => {
       try {
@@ -891,7 +976,12 @@ async function runPortfolioCreateCommand(name: string, description?: string): Pr
 function registerPortfolioAddCommand(portfolio: Command): void {
   portfolio
     .command('add <portfolio-id> <doc-id>')
-    .description('Add a document to a portfolio')
+    .description(
+      `Add a PRD to a portfolio
+
+Associates an existing PRD with a portfolio. A PRD can belong to multiple
+portfolios. Use 'aiprd list' to find document IDs.`
+    )
     .action(async (portfolioId: string, docId: string) => {
       try {
         await runPortfolioAddCommand(portfolioId, docId);
@@ -940,7 +1030,12 @@ async function runPortfolioAddCommand(portfolioId: string, docId: string): Promi
 function registerPortfolioListCommand(portfolio: Command): void {
   portfolio
     .command('list')
-    .description('List all portfolios')
+    .description(
+      `List all portfolios with document counts
+
+Shows all portfolios you've created along with how many PRDs are
+in each. Use portfolio IDs with fleet commands via --portfolio flag.`
+    )
     .action(async () => {
       try {
         await runPortfolioListCommand();

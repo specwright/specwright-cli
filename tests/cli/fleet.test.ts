@@ -920,6 +920,134 @@ describe('Fleet CLI Commands', () => {
       expect(documents.some((d) => d.title === 'Authentication')).toBe(true);
     });
   });
+
+  // End-to-end Fleet Workflow Test
+  describe('fleet end-to-end workflow', () => {
+    it('should complete a full portfolio management workflow', async () => {
+      // 1. Create documents
+      const docs = [
+        createTestDocument({
+          id: 'doc-checkout',
+          title: 'Mobile Checkout Redesign',
+          status: 'draft',
+          readinessScore: 65,
+          sections: {
+            problem: 'Mobile checkout has 40% cart abandonment rate',
+            solution: 'Streamlined 2-step checkout process',
+            success_metrics:
+              'Reduce cart abandonment from 40% to 25%. Target 200k monthly users. Increase mobile revenue by 30%',
+          },
+        }),
+        createTestDocument({
+          id: 'doc-auth',
+          title: 'SSO Authentication',
+          status: 'approved',
+          readinessScore: 85,
+          sections: {
+            problem: 'Enterprise customers need SSO for compliance',
+            solution: 'SAML-based SSO integration',
+            success_metrics:
+              'Onboard 100 enterprise customers. Achieve 99.9% login success rate. Zero security incidents',
+          },
+        }),
+        createTestDocument({
+          id: 'doc-search',
+          title: 'Search Enhancement',
+          status: 'draft',
+          readinessScore: 45,
+          updatedAt: new Date(Date.now() - 100 * 24 * 60 * 60 * 1000).toISOString(),
+          sections: {
+            problem: 'Search results are not relevant',
+            solution: 'Add AI-powered search with embeddings',
+          },
+        }),
+      ];
+
+      for (const doc of docs) {
+        await saveDocument(doc);
+      }
+
+      // 2. Create portfolio and add documents
+      const portfolio: Portfolio = {
+        id: 'portfolio-mobile',
+        name: 'Mobile Team',
+        documents: ['doc-checkout', 'doc-search'],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      await savePortfolio(portfolio);
+
+      // 3. Initialize fleet engine
+      const { FilesystemStorage } = await import('../../src/storage/filesystem.js');
+      const { FleetEngine } = await import('../../src/core/fleet/index.js');
+      const { MockEmbeddingAdapter } = await import('../../src/core/llm/voyage-embedding.js');
+
+      const storage = new FilesystemStorage(dataDir);
+      const mockLLM = {
+        provider: 'mock' as const,
+        model: 'mock',
+        isConfigured: () => true,
+        chat: vi.fn(),
+        complete: vi.fn().mockResolvedValue({
+          success: true,
+          data: {
+            content: 'Mobile experiences theme detected.',
+            model: 'mock',
+            usage: { inputTokens: 10, outputTokens: 5 },
+          },
+        }),
+      };
+
+      const engine = new FleetEngine({
+        storage,
+        llm: mockLLM,
+        embeddingAdapter: new MockEmbeddingAdapter(64),
+      });
+
+      // 4. Test portfolio health
+      const health = await engine.getPortfolioHealth();
+      expect(health.totalPrds).toBe(3);
+      expect(health.draftPrds).toBe(2);
+      expect(health.approvedPrds).toBe(1);
+      expect(health.stalePrds.length).toBeGreaterThan(0); // doc-search is stale
+
+      // 5. Test portfolio filtering
+      const mobileOnlyDocs = await engine.getDocuments('portfolio-mobile');
+      expect(mobileOnlyDocs.length).toBe(2);
+      expect(mobileOnlyDocs.some((d) => d.id === 'doc-checkout')).toBe(true);
+      expect(mobileOnlyDocs.some((d) => d.id === 'doc-auth')).toBe(false);
+
+      // 6. Test stale detection
+      const stalePrds = await engine.findStalePrds();
+      expect(stalePrds.length).toBe(1);
+      expect(stalePrds[0]?.document.id).toBe('doc-search');
+      expect(stalePrds[0]?.daysSinceUpdate).toBeGreaterThanOrEqual(100);
+
+      // 7. Test scoring
+      const { scoreDocument } = await import('../../src/core/scoring/index.js');
+      const checkoutDoc = docs[0]; // doc-checkout
+      const authDoc = docs[1]; // doc-auth
+
+      const checkoutScore = scoreDocument(
+        { document: checkoutDoc, impact: 8, confidence: 70, ease: 6 },
+        'ice'
+      );
+      const authScore = scoreDocument(
+        { document: authDoc, impact: 7, confidence: 85, ease: 4 },
+        'ice'
+      );
+
+      expect(checkoutScore.score).toBeGreaterThan(0);
+      expect(authScore.score).toBeGreaterThan(0);
+
+      // 8. Test themes clustering
+      const themes = await engine.getThemes();
+      expect(themes.length).toBeGreaterThanOrEqual(1);
+
+      // 9. Verify full workflow completed
+      expect(true).toBe(true); // Workflow completed successfully
+    });
+  });
 });
 
 // Helper function to detect query types (imported logic for testing)
