@@ -2,7 +2,7 @@ import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { ApprovalRequest, Comment, Document } from '../../src/models/index.js';
+import type { ApprovalRequest, Comment, Document, Portfolio } from '../../src/models/index.js';
 import { FilesystemStorage } from '../../src/storage/filesystem.js';
 
 describe('FilesystemStorage', () => {
@@ -57,6 +57,15 @@ describe('FilesystemStorage', () => {
     decision: 'pending',
     requestedAt: '2024-01-15T10:00:00.000Z',
     deadline: '2024-01-20T10:00:00.000Z',
+  });
+
+  const createTestPortfolio = (id: string): Portfolio => ({
+    id,
+    name: `Test Portfolio ${id}`,
+    description: 'A test portfolio',
+    documents: ['doc-1', 'doc-2'],
+    createdAt: '2024-01-15T10:00:00.000Z',
+    updatedAt: '2024-01-15T10:00:00.000Z',
   });
 
   describe('Document operations', () => {
@@ -231,6 +240,78 @@ describe('FilesystemStorage', () => {
 
       const getResult = await storage.getApproval('a1');
       expect(getResult.success).toBe(false);
+    });
+  });
+
+  describe('Portfolio operations', () => {
+    it('should create and retrieve a portfolio', async () => {
+      const portfolio = createTestPortfolio('portfolio-1');
+      const createResult = await storage.createPortfolio(portfolio);
+      expect(createResult.success).toBe(true);
+
+      const getResult = await storage.getPortfolio('portfolio-1');
+      expect(getResult.success).toBe(true);
+      if (getResult.success) {
+        expect(getResult.data.name).toBe('Test Portfolio portfolio-1');
+        expect(getResult.data.documents.length).toBe(2);
+      }
+    });
+
+    it('should return error for non-existent portfolio', async () => {
+      const result = await storage.getPortfolio('non-existent');
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error).toContain('not found');
+      }
+    });
+
+    it('should update a portfolio', async () => {
+      await storage.createPortfolio(createTestPortfolio('portfolio-2'));
+
+      const updateResult = await storage.updatePortfolio('portfolio-2', {
+        name: 'Updated Portfolio',
+        documents: ['doc-1', 'doc-2', 'doc-3'],
+      });
+
+      expect(updateResult.success).toBe(true);
+      if (updateResult.success) {
+        expect(updateResult.data.name).toBe('Updated Portfolio');
+        expect(updateResult.data.documents.length).toBe(3);
+      }
+    });
+
+    it('should delete a portfolio', async () => {
+      await storage.createPortfolio(createTestPortfolio('portfolio-3'));
+
+      const deleteResult = await storage.deletePortfolio('portfolio-3');
+      expect(deleteResult.success).toBe(true);
+
+      const getResult = await storage.getPortfolio('portfolio-3');
+      expect(getResult.success).toBe(false);
+    });
+
+    it('should list portfolios', async () => {
+      await storage.createPortfolio(createTestPortfolio('portfolio-a'));
+      await storage.createPortfolio(createTestPortfolio('portfolio-b'));
+      await storage.createPortfolio(createTestPortfolio('portfolio-c'));
+
+      const result = await storage.listPortfolios();
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.data.length).toBe(3);
+      }
+    });
+
+    it('should support pagination in listPortfolios', async () => {
+      await storage.createPortfolio(createTestPortfolio('portfolio-1'));
+      await storage.createPortfolio(createTestPortfolio('portfolio-2'));
+      await storage.createPortfolio(createTestPortfolio('portfolio-3'));
+
+      const result = await storage.listPortfolios({ limit: 2, offset: 0 });
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.data.length).toBe(2);
+      }
     });
   });
 });
