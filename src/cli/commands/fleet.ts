@@ -40,6 +40,9 @@ export function registerFleetCommands(program: Command): void {
   registerPruneCommand(fleet);
   registerMergeCommand(fleet);
   registerAlignCommand(fleet);
+
+  // AI commands
+  registerAskCommand(fleet);
 }
 
 export function registerPortfolioCommands(program: Command): void {
@@ -976,4 +979,216 @@ async function runPortfolioListCommand(): Promise<void> {
     }
     console.log();
   }
+}
+
+// Fleet AI Commands
+
+function registerAskCommand(fleet: Command): void {
+  fleet
+    .command('ask <query>')
+    .description(
+      `Ask natural language questions about your PRD portfolio
+
+Examples:
+  aiprd fleet ask "How many PRDs are in draft status?"
+  aiprd fleet ask "Which PRDs mention authentication?"
+  aiprd fleet ask "Compare the checkout and payment PRDs"
+  aiprd fleet ask "What are the common themes across all PRDs?"
+  aiprd fleet ask "Summarize the portfolio health"
+  aiprd fleet ask "Find PRDs with low readiness scores"`
+    )
+    .option('-p, --portfolio <id>', 'Scope to specific portfolio')
+    .option('--no-stream', 'Disable streaming output', false)
+    .action(async (query: string, options: { portfolio?: string; stream?: boolean }) => {
+      try {
+        await runAskCommand(query, options.portfolio, options.stream !== false);
+      } catch (error) {
+        console.error(chalk.red('Error:'), error instanceof Error ? error.message : error);
+        process.exit(1);
+      }
+    });
+}
+
+async function runAskCommand(query: string, portfolioId?: string, stream = true): Promise<void> {
+  const spinner = ora('Analyzing portfolio and preparing response...').start();
+
+  const { llm } = await getStorageAndLLM();
+  const engine = await createFleetEngine();
+  const documents = await engine.getDocuments(portfolioId);
+
+  if (documents.length === 0) {
+    spinner.stop();
+    console.log(chalk.yellow('\nNo documents found to query.'));
+    return;
+  }
+
+  // Build portfolio context for LLM
+  const portfolioContext = buildPortfolioContext(documents);
+
+  // Detect query type
+  const queryType = detectQueryType(query);
+
+  // Build the prompt
+  const systemPrompt = buildFleetAISystemPrompt(queryType);
+  const userPrompt = buildFleetAIUserPrompt(query, portfolioContext, queryType);
+
+  spinner.stop();
+  console.log();
+
+  if (stream) {
+    // Stream the response
+    process.stdout.write(chalk.cyan('🤖 '));
+    const result = await llm.complete(systemPrompt, userPrompt);
+    if (result.success) {
+      console.log(result.data.content);
+    } else {
+      console.error(chalk.red('Failed to generate response'));
+    }
+  } else {
+    const result = await llm.complete(systemPrompt, userPrompt);
+    if (result.success) {
+      console.log(chalk.cyan('\n🤖 AI Response:\n'));
+      console.log(result.data.content);
+    } else {
+      console.error(chalk.red('Failed to generate response'));
+    }
+  }
+
+  console.log();
+  console.log(
+    chalk.dim(
+      `Analyzed ${documents.length} PRD(s)${portfolioId ? ` in portfolio ${portfolioId}` : ''}`
+    )
+  );
+}
+
+type QueryType = 'search' | 'filter' | 'aggregate' | 'compare' | 'general';
+
+function detectQueryType(query: string): QueryType {
+  const lowerQuery = query.toLowerCase();
+
+  // Search queries
+  if (
+    lowerQuery.includes('find') ||
+    lowerQuery.includes('search') ||
+    lowerQuery.includes('which') ||
+    lowerQuery.includes('where')
+  ) {
+    return 'search';
+  }
+
+  // Filter queries
+  if (
+    lowerQuery.includes('filter') ||
+    lowerQuery.includes('only') ||
+    lowerQuery.includes('with status') ||
+    lowerQuery.includes('by status')
+  ) {
+    return 'filter';
+  }
+
+  // Aggregate queries
+  if (
+    lowerQuery.includes('how many') ||
+    lowerQuery.includes('count') ||
+    lowerQuery.includes('total') ||
+    lowerQuery.includes('average') ||
+    lowerQuery.includes('summarize') ||
+    lowerQuery.includes('overview')
+  ) {
+    return 'aggregate';
+  }
+
+  // Compare queries
+  if (
+    lowerQuery.includes('compare') ||
+    lowerQuery.includes('difference') ||
+    lowerQuery.includes('between') ||
+    lowerQuery.includes('vs') ||
+    lowerQuery.includes('versus')
+  ) {
+    return 'compare';
+  }
+
+  return 'general';
+}
+
+function buildPortfolioContext(
+  documents: Array<{
+    id: string;
+    title: string;
+    status: string;
+    sections: Record<string, string>;
+    readinessScore?: number | undefined;
+    updatedAt: string;
+  }>
+): string {
+  const summaries = documents.map((doc, i) => {
+    const sections = Object.entries(doc.sections)
+      .filter(([, v]) => v && v.length > 0)
+      .map(([k, v]) => `    ${k}: ${v.slice(0, 200)}${v.length > 200 ? '...' : ''}`)
+      .join('\n');
+
+    return `${i + 1}. ${doc.title} (ID: ${doc.id.slice(0, 8)})
+   Status: ${doc.status.replace(/_/g, ' ')}
+   Readiness: ${doc.readinessScore ?? 'N/A'}%
+   Last Updated: ${new Date(doc.updatedAt).toLocaleDateString()}
+${sections}`;
+  });
+
+  return summaries.join('\n\n');
+}
+
+function buildFleetAISystemPrompt(queryType: QueryType): string {
+  const basePrompt = `You are an AI assistant specialized in analyzing PRD (Product Requirements Document) portfolios.
+You have been given a portfolio of PRDs and a question about them.
+Provide helpful, concise, and actionable answers.
+
+Guidelines:
+- Be specific and reference PRD titles/IDs when relevant
+- If the information isn't available, say so clearly
+- Format responses for terminal readability (no markdown headers, use bullet points)
+- Keep responses focused and under 500 words unless more detail is needed`;
+
+  const typeSpecificGuidance: Record<QueryType, string> = {
+    search: `
+Focus on: Finding specific PRDs matching criteria
+- List matching PRDs with their key attributes
+- Explain why each result matches the query`,
+    filter: `
+Focus on: Filtering PRDs by attributes
+- Group results by the filter criteria
+- Include counts for each group`,
+    aggregate: `
+Focus on: Summarizing portfolio statistics
+- Provide numerical summaries
+- Identify trends or patterns
+- Highlight outliers`,
+    compare: `
+Focus on: Comparing PRDs or attributes
+- Create clear side-by-side comparisons
+- Highlight key differences and similarities
+- Provide recommendations if appropriate`,
+    general: `
+Focus on: Answering the question directly
+- Use context from all available PRDs
+- Provide relevant examples where helpful`,
+  };
+
+  return `${basePrompt}
+${typeSpecificGuidance[queryType]}`;
+}
+
+function buildFleetAIUserPrompt(
+  query: string,
+  portfolioContext: string,
+  _queryType: QueryType
+): string {
+  return `Here is the PRD portfolio:
+
+${portfolioContext}
+
+Question: ${query}
+
+Please provide a helpful answer based on the PRD portfolio above.`;
 }

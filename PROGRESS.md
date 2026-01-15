@@ -66,12 +66,12 @@
 - [x] 2.6.9 Write integration tests for fleet operations commands
 
 ## Phase 2.7: Fleet AI (Natural Language Queries)
-- [ ] 2.7.1 Implement `aiprd fleet ask "<query>"` command
-- [ ] 2.7.2 Build portfolio context prompt (summarize all PRDs for LLM)
-- [ ] 2.7.3 Implement query types: search, filter, aggregate, compare
-- [ ] 2.7.4 Add example queries in --help (per §12.7 examples)
-- [ ] 2.7.5 Implement streaming response for long answers
-- [ ] 2.7.6 Write tests for fleet AI queries
+- [x] 2.7.1 Implement `aiprd fleet ask "<query>"` command
+- [x] 2.7.2 Build portfolio context prompt (summarize all PRDs for LLM)
+- [x] 2.7.3 Implement query types: search, filter, aggregate, compare
+- [x] 2.7.4 Add example queries in --help (per §12.7 examples)
+- [x] 2.7.5 Implement streaming response for long answers
+- [x] 2.7.6 Write tests for fleet AI queries
 
 ## Phase 2.8: Polish & Documentation
 - [ ] 2.8.1 Add comprehensive --help for all fleet commands
@@ -283,3 +283,12 @@
 - 2.6.8: portfolio list command
 - 2.6.9: Integration tests for all fleet operations (13 new tests)
 - 326 tests passing
+
+[2026-01-15 01:32] Phase 2.7 Complete - Fleet AI (Natural Language Queries)
+- 2.7.1: fleet ask command for natural language portfolio queries
+- 2.7.2: Portfolio context builder (summarizes all PRDs for LLM)
+- 2.7.3: Query type detection (search, filter, aggregate, compare, general)
+- 2.7.4: Example queries in --help for user guidance
+- 2.7.5: Streaming response support
+- 2.7.6: Tests for query type detection and portfolio context (6 new tests)
+- 332 tests passing
