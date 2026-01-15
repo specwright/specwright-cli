@@ -7,6 +7,8 @@ import {
   CommentSchema,
   type Document,
   DocumentSchema,
+  type Portfolio,
+  PortfolioSchema,
 } from '../models/index.js';
 import type { ListOptions, Storage, StorageResult } from './interface.js';
 
@@ -14,17 +16,20 @@ export class FilesystemStorage implements Storage {
   private readonly documentsPath: string;
   private readonly commentsPath: string;
   private readonly approvalsPath: string;
+  private readonly portfoliosPath: string;
 
   constructor(basePath: string) {
     this.documentsPath = join(basePath, 'documents');
     this.commentsPath = join(basePath, 'comments');
     this.approvalsPath = join(basePath, 'approvals');
+    this.portfoliosPath = join(basePath, 'portfolios');
   }
 
   async initialize(): Promise<void> {
     await mkdir(this.documentsPath, { recursive: true });
     await mkdir(this.commentsPath, { recursive: true });
     await mkdir(this.approvalsPath, { recursive: true });
+    await mkdir(this.portfoliosPath, { recursive: true });
   }
 
   // Document operations
@@ -257,6 +262,84 @@ export class FilesystemStorage implements Storage {
       const offset = options?.offset ?? 0;
       const limit = options?.limit ?? approvals.length;
       const sliced = approvals.slice(offset, offset + limit);
+
+      return { success: true, data: sliced };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+    }
+  }
+
+  // Portfolio operations
+  async createPortfolio(portfolio: Portfolio): Promise<StorageResult<Portfolio>> {
+    try {
+      const parsed = PortfolioSchema.parse(portfolio);
+      const filePath = join(this.portfoliosPath, `${parsed.id}.json`);
+      await writeFile(filePath, JSON.stringify(parsed, null, 2), 'utf-8');
+      return { success: true, data: parsed };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+    }
+  }
+
+  async getPortfolio(id: string): Promise<StorageResult<Portfolio>> {
+    try {
+      const filePath = join(this.portfoliosPath, `${id}.json`);
+      const content = await readFile(filePath, 'utf-8');
+      const parsed = PortfolioSchema.parse(JSON.parse(content));
+      return { success: true, data: parsed };
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        return { success: false, error: `Portfolio not found: ${id}` };
+      }
+      return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+    }
+  }
+
+  async updatePortfolio(
+    id: string,
+    updates: Partial<Portfolio>
+  ): Promise<StorageResult<Portfolio>> {
+    const existingResult = await this.getPortfolio(id);
+    if (!existingResult.success) {
+      return existingResult;
+    }
+
+    const updated = { ...existingResult.data, ...updates, id };
+    return this.createPortfolio(updated as Portfolio);
+  }
+
+  async deletePortfolio(id: string): Promise<StorageResult<void>> {
+    try {
+      const filePath = join(this.portfoliosPath, `${id}.json`);
+      await rm(filePath);
+      return { success: true, data: undefined };
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        return { success: false, error: `Portfolio not found: ${id}` };
+      }
+      return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+    }
+  }
+
+  async listPortfolios(options?: ListOptions): Promise<StorageResult<Portfolio[]>> {
+    try {
+      const files = await readdir(this.portfoliosPath);
+      const jsonFiles = files.filter((f) => f.endsWith('.json'));
+
+      const portfolios: Portfolio[] = [];
+      for (const file of jsonFiles) {
+        const filePath = join(this.portfoliosPath, file);
+        const content = await readFile(filePath, 'utf-8');
+        const parsed = PortfolioSchema.parse(JSON.parse(content));
+        portfolios.push(parsed);
+      }
+
+      // Sort by updatedAt descending
+      portfolios.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+
+      const offset = options?.offset ?? 0;
+      const limit = options?.limit ?? portfolios.length;
+      const sliced = portfolios.slice(offset, offset + limit);
 
       return { success: true, data: sliced };
     } catch (error) {

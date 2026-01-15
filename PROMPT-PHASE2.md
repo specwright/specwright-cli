@@ -65,7 +65,7 @@ If checks fail, fix issues before proceeding.
 - [x] 2.1.3 Define PortfolioDependency schema (fromPrd, toPrd, type, confidence, source)
 - [x] 2.1.4 Define PriorityScore schema (framework, reach, impact, confidence, effort, score)
 - [x] 2.1.5 Add portfolio field to Document schema (optional portfolioId reference)
-- [ ] 2.1.6 Extend FilesystemStorage with portfolio CRUD operations
+- [x] 2.1.6 Extend FilesystemStorage with portfolio CRUD operations
 - [ ] 2.1.7 Write tests for portfolio models and storage
 
 ### Success Criteria

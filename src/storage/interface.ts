@@ -1,4 +1,4 @@
-import type { ApprovalRequest, Comment, Document } from '../models/index.js';
+import type { ApprovalRequest, Comment, Document, Portfolio } from '../models/index.js';
 
 export type StorageResult<T> = { success: true; data: T } | { success: false; error: string };
 
@@ -34,4 +34,11 @@ export interface Storage {
     documentId: string,
     options?: ListOptions
   ): Promise<StorageResult<ApprovalRequest[]>>;
+
+  // Portfolio operations
+  createPortfolio(portfolio: Portfolio): Promise<StorageResult<Portfolio>>;
+  getPortfolio(id: string): Promise<StorageResult<Portfolio>>;
+  updatePortfolio(id: string, portfolio: Partial<Portfolio>): Promise<StorageResult<Portfolio>>;
+  deletePortfolio(id: string): Promise<StorageResult<void>>;
+  listPortfolios(options?: ListOptions): Promise<StorageResult<Portfolio[]>>;
 }
