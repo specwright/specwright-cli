@@ -36,6 +36,9 @@ export const DocumentSchema = z.object({
   // Analysis
   readinessScore: z.number().min(0).max(100).optional(),
   lastAnalyzed: z.string().datetime().optional(),
+
+  // Portfolio
+  portfolioId: z.string().min(1).optional(),
 });
 
 export type Document = z.infer<typeof DocumentSchema>;
