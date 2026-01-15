@@ -88,7 +88,7 @@ Output: `<promise>PHASE2.1_COMPLETE</promise>`
 - [x] 2.2.4 Implement K-means clustering algorithm (use ml-kmeans or similar lib)
 - [x] 2.2.5 Implement cluster labeling via LLM (generate 2-3 word theme names)
 - [x] 2.2.6 Implement cosine similarity function for duplicate detection
-- [ ] 2.2.7 Write tests for embedding and clustering
+- [x] 2.2.7 Write tests for embedding and clustering
 
 ### Success Criteria
 - Can generate embeddings for document text
