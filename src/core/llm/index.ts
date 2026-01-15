@@ -11,6 +11,17 @@ export type {
 export { ClaudeAdapter } from './claude.js';
 
 export {
+  cosineSimilarity,
+  findNearestNeighbors,
+  type BatchEmbeddingResponse,
+  type EmbeddingAdapter,
+  type EmbeddingConfig,
+  type EmbeddingError,
+  type EmbeddingResponse,
+  type EmbeddingResult,
+} from './embedding.js';
+
+export {
   COLLABORATION_SYSTEM_PROMPT,
   CORE_SYSTEM_PROMPT,
   GENERATION_SYSTEM_PROMPT,

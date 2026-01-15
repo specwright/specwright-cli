@@ -16,12 +16,12 @@
 - [x] 2.1.7 Write tests for portfolio models and storage
 
 ## Phase 2.2: Embedding & Clustering Infrastructure
-- [ ] 2.2.1 Create EmbeddingAdapter interface (embed text -> vector)
+- [x] 2.2.1 Create EmbeddingAdapter interface (embed text -> vector)
 - [ ] 2.2.2 Implement ClaudeEmbeddingAdapter using voyage-3 or similar
 - [ ] 2.2.3 Add embedding cache to avoid re-computing (store in portfolio)
 - [ ] 2.2.4 Implement K-means clustering algorithm (use ml-kmeans or similar lib)
 - [ ] 2.2.5 Implement cluster labeling via LLM (generate 2-3 word theme names)
-- [ ] 2.2.6 Implement cosine similarity function for duplicate detection
+- [x] 2.2.6 Implement cosine similarity function for duplicate detection
 - [ ] 2.2.7 Write tests for embedding and clustering
 
 ## Phase 2.3: Fleet Analytics Engine
