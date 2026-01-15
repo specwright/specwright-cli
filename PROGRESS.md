@@ -1,6 +1,89 @@
 # Build Progress
 
-## Status: BUILD COMPLETE
+## Status: PHASE 2 IN PROGRESS
+
+---
+
+# PHASE 2: Fleet Management & Prioritization
+
+## Phase 2.1: Portfolio Data Model
+- [ ] 2.1.1 Define Portfolio Zod schema with id, name, documents array
+- [ ] 2.1.2 Define PortfolioHealth schema (totalPrds, activePrds, stalePrds, avgReadiness, etc.)
+- [ ] 2.1.3 Define PortfolioDependency schema (fromPrd, toPrd, type, confidence, source)
+- [ ] 2.1.4 Define PriorityScore schema (framework, reach, impact, confidence, effort, score)
+- [ ] 2.1.5 Add portfolio field to Document schema (optional portfolioId reference)
+- [ ] 2.1.6 Extend FilesystemStorage with portfolio CRUD operations
+- [ ] 2.1.7 Write tests for portfolio models and storage
+
+## Phase 2.2: Embedding & Clustering Infrastructure
+- [ ] 2.2.1 Create EmbeddingAdapter interface (embed text -> vector)
+- [ ] 2.2.2 Implement ClaudeEmbeddingAdapter using voyage-3 or similar
+- [ ] 2.2.3 Add embedding cache to avoid re-computing (store in portfolio)
+- [ ] 2.2.4 Implement K-means clustering algorithm (use ml-kmeans or similar lib)
+- [ ] 2.2.5 Implement cluster labeling via LLM (generate 2-3 word theme names)
+- [ ] 2.2.6 Implement cosine similarity function for duplicate detection
+- [ ] 2.2.7 Write tests for embedding and clustering
+
+## Phase 2.3: Fleet Analytics Engine
+- [ ] 2.3.1 Create FleetEngine class as orchestrator for fleet operations
+- [ ] 2.3.2 Implement getPortfolioHealth() - compute health metrics
+- [ ] 2.3.3 Implement getThemes() - cluster PRDs into themes
+- [ ] 2.3.4 Implement detectDuplicates() - find similar PRDs (>0.85 cosine similarity)
+- [ ] 2.3.5 Implement detectDependencies() - AI-assisted dependency detection
+- [ ] 2.3.6 Implement findStalePrds() - PRDs not updated in 90+ days
+- [ ] 2.3.7 Implement getBottlenecks() - teams/resources blocking multiple PRDs
+- [ ] 2.3.8 Write tests for fleet analytics
+
+## Phase 2.4: Fleet Analytics CLI Commands
+- [ ] 2.4.1 Implement `aiprd fleet status` - portfolio health dashboard
+- [ ] 2.4.2 Implement `aiprd fleet themes` - show auto-clustered themes
+- [ ] 2.4.3 Implement `aiprd fleet duplicates` - show potential duplicates
+- [ ] 2.4.4 Implement `aiprd fleet dependencies` - show dependency graph
+- [ ] 2.4.5 Implement `aiprd fleet stale` - show PRDs needing attention
+- [ ] 2.4.6 Add colored output with status icons (matching SPEC.md format)
+- [ ] 2.4.7 Add --portfolio flag to scope to specific portfolio
+- [ ] 2.4.8 Write integration tests for fleet analytics commands
+
+## Phase 2.5: Prioritization Frameworks
+- [ ] 2.5.1 Define ScoringFramework type (ice, rice, wsjf, okr_alignment)
+- [ ] 2.5.2 Implement ICE scorer (Impact x Confidence x Ease)
+- [ ] 2.5.3 Implement RICE scorer (Reach x Impact x Confidence / Effort)
+- [ ] 2.5.4 Implement WSJF scorer (Cost of Delay / Job Size)
+- [ ] 2.5.5 Implement OKR alignment scorer (score PRDs against OKRs)
+- [ ] 2.5.6 Add AI-assisted value prediction for scoring factors
+- [ ] 2.5.7 Implement tiered prioritization (ICE filter -> OKR -> WSJF deep score)
+- [ ] 2.5.8 Write tests for all scoring frameworks
+
+## Phase 2.6: Fleet Operations CLI Commands
+- [ ] 2.6.1 Implement `aiprd fleet score --framework <ice|rice|wsjf>` - batch scoring
+- [ ] 2.6.2 Implement `aiprd fleet rank` - generate ranked backlog
+- [ ] 2.6.3 Implement `aiprd fleet prune` - archive stale PRDs (with confirmation)
+- [ ] 2.6.4 Implement `aiprd fleet merge <prd1> <prd2>` - merge duplicate PRDs
+- [ ] 2.6.5 Implement `aiprd fleet align --okrs <file>` - score against OKRs
+- [ ] 2.6.6 Implement `aiprd portfolio create <name>` - create portfolio
+- [ ] 2.6.7 Implement `aiprd portfolio add <portfolio> <doc_id>` - add doc to portfolio
+- [ ] 2.6.8 Implement `aiprd portfolio list` - list portfolios
+- [ ] 2.6.9 Write integration tests for fleet operations commands
+
+## Phase 2.7: Fleet AI (Natural Language Queries)
+- [ ] 2.7.1 Implement `aiprd fleet ask "<query>"` command
+- [ ] 2.7.2 Build portfolio context prompt (summarize all PRDs for LLM)
+- [ ] 2.7.3 Implement query types: search, filter, aggregate, compare
+- [ ] 2.7.4 Add example queries in --help (per §12.7 examples)
+- [ ] 2.7.5 Implement streaming response for long answers
+- [ ] 2.7.6 Write tests for fleet AI queries
+
+## Phase 2.8: Polish & Documentation
+- [ ] 2.8.1 Add comprehensive --help for all fleet commands
+- [ ] 2.8.2 Add error handling with helpful messages
+- [ ] 2.8.3 Update README.md with fleet management documentation
+- [ ] 2.8.4 Add fleet management section to CLAUDE.md
+- [ ] 2.8.5 Write end-to-end integration test for full fleet workflow
+- [ ] 2.8.6 Final lint/test pass
+
+---
+
+# PHASE 1: Core PRD Generator (COMPLETE)
 
 ## Phase 1: Project Foundation
 - [x] 1.1 Initialize project with `pnpm init`, install dependencies
